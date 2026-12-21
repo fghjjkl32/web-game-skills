@@ -27,7 +27,7 @@ Project log so interrupted work can resume. Requirements and decisions are the s
 - [x] evals with runner; first Claude Code results in evals/README.md
 - [x] READMEs x5
 - [x] independent review pass and fixes
-- [ ] private remote created, main pushed, tag v0.1.0 pushed
+- [x] private remote created (https://github.com/fghjjkl32/web-game-skills, PRIVATE), main pushed, tag v0.1.0 pushed; GitHub Actions CI passed on the release commit
 
 ## Verification log
 - Checks: `bash tools/run-tests.sh`, `node tools/validate-skills.mjs`, `node tools/check-links.mjs`, `PRIVACY_TERMS_FILE=<outside repo> bash tools/privacy-check.sh` all pass at the release commit.
