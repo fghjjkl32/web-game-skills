@@ -28,3 +28,7 @@ Sources for paths and formats used in the READMEs and adapters. Re-check before 
 - Poki: https://developers.poki.com/guide/game-thumbnail — square, at least 628x628, no text, no borders.
 - Google Play: https://support.google.com/googleplay/android-developer/answer/9866151 — icon 512x512 PNG, feature graphic 1024x500 (no alpha), screenshots 320-3840 px, long side <= 2.3x short side.
 - itch.io cover 630x500 (from the upload form text; no official doc page found).
+
+## Adapter formats verified (2026-12-21)
+- Cursor `hooks.json`: `{"version": 1, "hooks": {"<event>": [{"command": "..."}]}}`; events `sessionStart`, `sessionEnd`, `beforeShellExecution`, `afterShellExecution`; optional `timeout` (s), `matcher`. Matches `skills/process-cleanup/adapters/cursor-hooks.json`.
+- GitHub Copilot hooks: `{"version": 1, "hooks": {"<event>": [{"type": "command", "bash": "...", "timeoutSec": 30}]}}`; `command` is a cross-platform fallback; cloud agent honors only `bash`. Matches `adapters/copilot-hooks.json`.

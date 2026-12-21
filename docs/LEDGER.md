@@ -45,3 +45,19 @@ READMEs x5 languages last (after C for images), include game-scope as step 1, al
 - [ ] remote create + push + tag v0.1.0
 
 Note on skill TDD: baseline failures come from real recorded feedback on past agent-built games (not re-run as pressure scenarios); evals (E) provide with/without comparisons for key skills.
+
+## README honesty constraints (user decision)
+- Do not claim the kit makes games better/more fun. Claim only prevention of listed failure modes, backed by tests/evals.
+- Include "한계/Limitations": no fun or design taste created; rules come from one maker's feedback (customize via rules.md); agents can skip instructions; skills cost tokens (scale via game-scope).
+- Roadmap: blind A/B quality experiment (with vs without kit) after v1, done separately.
+
+## Asset lines (user request)
+- code / open / gen lines per project (brief.md `art_line`, assets/manifest.json), asset-lines.mjs detection, asset-check.mjs provenance (sha256, licence, line), THIRD_PARTY_NOTICES for CC-BY/OFL, gen adapters, curated open-sources.md. Owner: subagent "assets". README acknowledgement: inspired by HKUDS/Game-Anything (MIT).
+- After example agent finishes: add assets/manifest.json to the example game and run asset-check (orchestrator).
+- Experiment games (puzzle/action/growth) for blind A/B: NOT in this repo task; coordinator handles after v1.
+
+## Finisher log (2026-12-21, after the first orchestrator stopped)
+- Done: assets committed by its agent (f0421ee, 51d9846). Committed tools/ + CI (07bf848), evals (8e90f2f), issue templates (63cd4b5). Fixed: .omc/ ignored, fake key in asset-lines test tripped the token check, eval --dry-run leaked temp dirs.
+- Checks at 07bf848: run-tests 106 passed, validate-skills 13 skills 0 errors, check-links 0 broken, privacy-check ok with the terms file.
+- Waiting: example agent still editing examples/timber-camp (no CREDITS.md, no docs/images yet).
+- Next: example manifest + asset-check + playtest, READMEs x5, opus review, remote + push + tag.
