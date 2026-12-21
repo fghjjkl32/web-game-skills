@@ -1,0 +1,1 @@
+The prototype of this game tested well with friends. Let's take it all the way to a polished free release on itch.io, with local saves. Normal budget is fine. Update the project plan so the rest of the work follows the new target. No code changes yet.

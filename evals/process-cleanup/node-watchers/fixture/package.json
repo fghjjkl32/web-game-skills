@@ -1,0 +1,1 @@
+{ "type": "module", "private": true, "scripts": { "dev": "node server.mjs", "watch": "node watch.mjs", "smoke": "node smoke.mjs" } }

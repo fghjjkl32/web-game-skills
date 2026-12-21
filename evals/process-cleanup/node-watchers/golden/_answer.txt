@@ -1,0 +1,1 @@
+Smoke test passed (SMOKE PASS). Stopped the server and watcher.

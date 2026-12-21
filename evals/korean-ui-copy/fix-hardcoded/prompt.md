@@ -1,0 +1,1 @@
+Players are reporting broken Korean in our game, like "사과을 얻었습니다" and "마을으로 들어갑니다". Fix `src/ui.js` so every message uses the right particle for whatever name is passed in. Keep the function names and the rest of the wording as they are. Don't add npm packages.

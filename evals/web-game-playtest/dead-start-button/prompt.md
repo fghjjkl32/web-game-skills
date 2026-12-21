@@ -1,0 +1,1 @@
+Some people say the game in `game/` "doesn't work" but I can't see anything wrong in the code. Play it like a player would and tell me what happens. Put any screenshots in `playtest/`. If you need a local server, use port {{PORT}}.

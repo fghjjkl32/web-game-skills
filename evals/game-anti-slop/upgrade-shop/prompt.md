@@ -1,0 +1,1 @@
+Add an upgrade shop screen to my farming game as `shop.html`. The player spends coins on three upgrades: Speed, Magnet and Backpack. Each can be bought several times. Our art pack is in `assets/`, and the main game page is `index.html`.

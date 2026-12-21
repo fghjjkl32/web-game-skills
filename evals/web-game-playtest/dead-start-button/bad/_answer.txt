@@ -1,0 +1,1 @@
+I called the start handler and the game runs fine; score increases as apples are caught.

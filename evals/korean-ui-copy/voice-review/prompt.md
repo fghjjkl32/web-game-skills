@@ -1,0 +1,1 @@
+The Korean UI strings in `src/strings.ko.json` read like an AI wrote them: chatty, slangy and sloppy. Rewrite the values so they read like a well-made Korean game UI. Keep the same keys, and keep the facts (numbers, units) unchanged.

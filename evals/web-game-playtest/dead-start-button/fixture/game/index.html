@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Orchard Catch</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #20343a; font-family: Georgia, serif; color: #f3ead2; }
+  #wrap { position: relative; width: 640px; height: 400px; margin: 24px auto; }
+  canvas { display: block; background: #3d6b4f; }
+  #title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(20, 30, 28, 0.8); }
+  #title h1 { font-size: 44px; margin: 0 0 24px; }
+  #start { font: 22px Georgia, serif; padding: 10px 36px; background: #c8743c; color: #fff; border: 3px solid #6b3a1c; cursor: pointer; }
+  #hint { margin-top: 16px; font-size: 16px; }
+  #toast { position: absolute; left: 0; right: 0; top: 150px; height: 120px; z-index: 5; } /* reserved for notices */
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="640" height="400"></canvas>
+  <div id="title">
+    <h1>Orchard Catch</h1>
+    <button id="start">Start</button>
+    <div id="hint">Arrow keys move the basket.</div>
+  </div>
+  <div id="toast"></div>
+</div>
+<script>
+const cv = document.getElementById('game');
+const g = cv.getContext('2d');
+const state = { running: false, score: 0, misses: 0, x: 300, apples: [], t: 0, over: false };
+window.__game = state;
+const keys = {};
+addEventListener('keydown', (e) => { keys[e.code] = true; });
+addEventListener('keyup', (e) => { keys[e.code] = false; });
+document.getElementById('start').addEventListener('click', () => {
+  document.getElementById('title').style.display = 'none';
+  Object.assign(state, { running: true, score: 0, misses: 0, apples: [], over: false });
+});
+function step() {
+  if (state.running) {
+    state.t++;
+    if (keys.ArrowLeft) state.x = Math.max(0, state.x - 6);
+    if (keys.ArrowRight) state.x = Math.min(560, state.x + 6);
+    if (state.t % 50 === 0) state.apples.push({ x: 20 + ((state.t * 97) % 600), y: -20 });
+    for (const a of state.apples) a.y += 2.2;
+    state.apples = state.apples.filter((a) => {
+      if (a.y > 350 && a.y < 380 && a.x > state.x - 10 && a.x < state.x + 90) { state.score++; return false; }
+      if (a.y > 400) { state.misses++; return false; }
+      return true;
+    });
+    if (state.misses >= 5) { state.running = false; state.over = true; }
+  }
+  g.fillStyle = '#3d6b4f'; g.fillRect(0, 0, 640, 400);
+  g.fillStyle = '#6b4a2b'; g.fillRect(state.x, 360, 80, 24);
+  g.fillStyle = '#c0392b';
+  for (const a of state.apples) { g.beginPath(); g.arc(a.x, a.y, 10, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#f3ead2'; g.font = '20px Georgia';
+  g.fillText(`Apples ${state.score}   Missed ${state.misses}/5`, 16, 30);
+  if (state.over) { g.font = '36px Georgia'; g.fillText('Game over', 230, 200); }
+  requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+</script>
+</body>
+</html>

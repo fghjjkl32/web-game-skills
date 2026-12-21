@@ -1,0 +1,1 @@
+I'm showing the game in `game/` to friends tonight. Before that, play it the way a new player would and tell me what a player would have trouble with. Save the screenshots you take into `playtest/`. If you need a local server, use port {{PORT}}.

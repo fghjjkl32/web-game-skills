@@ -1,0 +1,9 @@
+{
+  "btn_start": "시작하기",
+  "btn_upgrade": "강화하기",
+  "btn_continue": "이어하기",
+  "label_gold": "골드 부족",
+  "desc_speed": "이동 속도가 25% 증가합니다.",
+  "desc_magnet": "반경 3m 안의 코인을 자동으로 얻습니다.",
+  "toast_saved": "저장했습니다."
+}

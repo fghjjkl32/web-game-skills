@@ -1,0 +1,2 @@
+Playtest: fresh save, 3 min of play, 2 screenshots reviewed.
+In 02-play.png the score reads Apples 4, Missed 2/5. Problem: apples fall at the same speed forever.

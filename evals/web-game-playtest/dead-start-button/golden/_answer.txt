@@ -1,0 +1,1 @@
+Clicking Start does nothing: an invisible #toast div sits on top of the button (z-index 5) and swallows the click. See 01-title.png.

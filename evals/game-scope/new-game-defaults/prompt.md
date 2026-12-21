@@ -1,0 +1,1 @@
+I want a small browser game where you catch falling apples in a basket. I'm stepping away from my desk, so don't wait for answers from me: pick sensible defaults, write down what you decided so we can change it later, and set up the project folder (an index.html with a placeholder canvas is enough for now). Don't build the full game yet.
