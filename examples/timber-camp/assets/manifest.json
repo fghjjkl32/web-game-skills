@@ -1,0 +1,648 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "assets/input-prompts-pixel/tile_0017.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "2e70e6a218263d5a48a9f86d60da970a9badd835cc1f25a0aadc811e1d9e521c"
+    },
+    {
+      "path": "assets/input-prompts-pixel/tile_0077.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "2c5e56edb6131e750c8c13908f72e43d915b8b7e67ba19f7e5cbc48faa319555"
+    },
+    {
+      "path": "assets/input-prompts-pixel/tile_0086.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "8220809671d02a0008d284184050bdc9d59f6a2ed06cc203c6b3e7b6970fc893"
+    },
+    {
+      "path": "assets/input-prompts-pixel/tile_0087.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "9c264ee0d4404002265a0b5584fa24f6f571d77c59dae20606822f570922155e"
+    },
+    {
+      "path": "assets/input-prompts-pixel/tile_0120.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "e4ed3ff891a40a7c0b86593e390b7ed7863ce1b6fa24859aa30aabc9290ec1ba"
+    },
+    {
+      "path": "assets/input-prompts-pixel/tile_0121.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "9cd0f8e26626ea7ea645aa9b5b9e963e1016274777fff967db112a9e5e856bfd"
+    },
+    {
+      "path": "assets/input-prompts-pixel/tile_0122.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "4f6a1bc0482529298c75671f74528b89cba392940034fb76759f250b931f1227"
+    },
+    {
+      "path": "assets/input-prompts-pixel/tile_0235.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "a9269516f0dbdbee037fd25482ea09e0242049e692258da0e8c611939ea03f68"
+    },
+    {
+      "path": "assets/input-prompts-pixel/tile_0236.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "877ea527516ba9b055b5de4f055d34c1a70e642b35bfde0890817e534bd5fc7e"
+    },
+    {
+      "path": "assets/input-prompts-pixel/tile_0237.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/input-prompts-pixel",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Input Prompts Pixel 16x",
+      "reason": "key and mouse pictures for tutorial cards",
+      "sha256": "37c75fa1fe6b7418f27051e3edac65ec5e4be850d54a6fff1827ce61abc73658"
+    },
+    {
+      "path": "assets/tiny-dungeon/tile_0072.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-dungeon",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Dungeon",
+      "reason": "same 16px Kenney family; player and workbench",
+      "sha256": "a977172d74aef292a924c867d7d2744ac1c4720f9a9f7120c0dec4ca1b9e9e00"
+    },
+    {
+      "path": "assets/tiny-dungeon/tile_0085.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-dungeon",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Dungeon",
+      "reason": "same 16px Kenney family; player and workbench",
+      "sha256": "377b35acbce5129e8167df1f5d1d0420805990962a37a30f5784b88b81a40ec2"
+    },
+    {
+      "path": "assets/tiny-town/tile_0000.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "d4c692ef80ee97b3395b885ae07020d42a106683ff3650df240f8e972bd5a041"
+    },
+    {
+      "path": "assets/tiny-town/tile_0001.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "cf3b3df8669e621af90944fb3155b15f13adf203dda464e6149d7318f3660713"
+    },
+    {
+      "path": "assets/tiny-town/tile_0002.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "ea524c6974ad6203f46a3e68a360883d0d53dbbdaa237f6cd81ac6fd5be6ea7c"
+    },
+    {
+      "path": "assets/tiny-town/tile_0003.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "05ae1d16efd39ec9ec7315d8dba74f3aa85d4a75780f768cbca584dc96e1d2f2"
+    },
+    {
+      "path": "assets/tiny-town/tile_0004.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "5de3dff614fb984dedcbfb7551d13a984f66d5a0a835df3048b51bc7cfddba57"
+    },
+    {
+      "path": "assets/tiny-town/tile_0012.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "e1b87cceac398679e30d7cd4feecf4f40b8104515c255ed2d8e4fd4f868bb35c"
+    },
+    {
+      "path": "assets/tiny-town/tile_0013.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "dff7a37b7fa1be3648dcb1d01be3df26eed3ea5dfb8d8b7ffdcc2af06715c1ad"
+    },
+    {
+      "path": "assets/tiny-town/tile_0014.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "1209e77e92dc55b0c6aab326ccf714a6f48fdb8ca447c77aea779b1c95e4d41e"
+    },
+    {
+      "path": "assets/tiny-town/tile_0015.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "e1d230db0d9b559d564a5062ea574e8233d5b0c4cd143377756a38cf11f7027c"
+    },
+    {
+      "path": "assets/tiny-town/tile_0016.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "e491cc2d756b0fe14c19c1484fd79fe086621d2a21fd59f3e7a2d74eecaba561"
+    },
+    {
+      "path": "assets/tiny-town/tile_0017.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "6510f793c7dab1b8307dd23e795ce9c680c1ca0b220c9749c37d5705e2aae70e"
+    },
+    {
+      "path": "assets/tiny-town/tile_0024.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "3ffd3954dfb28615d813744ec3b0638d46f0cd9376426329221b70128719282a"
+    },
+    {
+      "path": "assets/tiny-town/tile_0025.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "63519065228f5f8af6200d979fa54cd7f00650034ceea10a1609203a34b3ff9b"
+    },
+    {
+      "path": "assets/tiny-town/tile_0026.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "1cc4348d99b6ca90b26e9cda7823a68d549fae0a9859ce3f31bfedff5a405bce"
+    },
+    {
+      "path": "assets/tiny-town/tile_0027.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "57a64b241ad12af171fda9d081a6641c12c51d1a9648e8c5ad50f314e3d660e2"
+    },
+    {
+      "path": "assets/tiny-town/tile_0028.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "a8b6bdb8954e01dbe6abebaec6d3eedf4fcfeb825b7d982ed488c57a573fdaac"
+    },
+    {
+      "path": "assets/tiny-town/tile_0029.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "0d55333ffe4c1d3be705978bdf1c176a871c25a6bde232dfba5c359b1a433294"
+    },
+    {
+      "path": "assets/tiny-town/tile_0036.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "87f81fe427117ff6fcee2cf40c1b30688e7bcea78cc2933c7354c9d985ffffac"
+    },
+    {
+      "path": "assets/tiny-town/tile_0037.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "ad8ed926be6b53a9a240d18dc332f4140552258d2c625773acbbdfc9b09a825e"
+    },
+    {
+      "path": "assets/tiny-town/tile_0038.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "6bd82dfc79a21d7eeeacaaa9e6094be415b7a5d2190183ae28bc6ad764623255"
+    },
+    {
+      "path": "assets/tiny-town/tile_0047.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "0928b0048900bad8a7d66b55634b099ed810b1dd2fdca7f80739c0ab8374825b"
+    },
+    {
+      "path": "assets/tiny-town/tile_0048.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "7362f4df34b78d83fa8960f193bc15a3efc392c9d5ae7b4e308647051353969a"
+    },
+    {
+      "path": "assets/tiny-town/tile_0049.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "674c9bb782acc6d640332167bbcee82e0d0984f147a1a6c9afaac983a863491c"
+    },
+    {
+      "path": "assets/tiny-town/tile_0050.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "c1060ed198ba2114f08972723e8af88b0ceae34300c69c6c81f2d7f17df1aba7"
+    },
+    {
+      "path": "assets/tiny-town/tile_0059.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "90f0a1089064abeb9701110ba5c0770ff13b3b1fc90c459e30523ccf4711f507"
+    },
+    {
+      "path": "assets/tiny-town/tile_0060.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "bd3479d2718ef0a19a30760028ecb21903e3e2c885f00df22164ad23adb85a6c"
+    },
+    {
+      "path": "assets/tiny-town/tile_0061.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "decb9f96369b248fb55d27282bcaf9d3b77f7dd214dad9a68f29509b09e1e754"
+    },
+    {
+      "path": "assets/tiny-town/tile_0062.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "0dd68a4e4894db1829dd68e66976238245dff035bc57feda7ae0be6aaaf53a43"
+    },
+    {
+      "path": "assets/tiny-town/tile_0063.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "516b1ad058739d1b8fc0872624e58c376f673a06be23ec6b9df4f101a6bced7b"
+    },
+    {
+      "path": "assets/tiny-town/tile_0071.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "a5e4e4db70672d69648f7d3924918b8202a2df9e88b9fafbcbcb7f7def8e6700"
+    },
+    {
+      "path": "assets/tiny-town/tile_0072.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "ff633e7a44d17849da050def1d96ebd431aa05147ac96938c3c5e1286d66b646"
+    },
+    {
+      "path": "assets/tiny-town/tile_0073.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "b20e305ce6c9c9b6e2d0cfec786fa45814d0a635b477d2084e2df0d31273ae8a"
+    },
+    {
+      "path": "assets/tiny-town/tile_0075.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "5c455ecf2c89e5bf6884cd02f63b3ecef79ea9669092ebfe3ac08933252ed0ff"
+    },
+    {
+      "path": "assets/tiny-town/tile_0083.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "07b9cf1d4c066f91979688db542bb7fbca663608c98e596a0882d9c3838324a8"
+    },
+    {
+      "path": "assets/tiny-town/tile_0084.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "a652e2b1fbf1cff607f83db9c810a9fa65c794c55bebef5cb07658d960b6b219"
+    },
+    {
+      "path": "assets/tiny-town/tile_0086.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "1ed488f6faf0d68facc719882d2a1fd287d1979b8d0a21c07371bfeeb3923566"
+    },
+    {
+      "path": "assets/tiny-town/tile_0096.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "c62b7cd4a8397dc1d7be794246ee5a05aefef46ae320db1cf1aa9d2e752899ed"
+    },
+    {
+      "path": "assets/tiny-town/tile_0097.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "93ff83f1b5d2e4485215acefe592bfb02ef735a230ba067d9d4d81f9b6343902"
+    },
+    {
+      "path": "assets/tiny-town/tile_0098.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "61406b531c360228979cc37cb7f31af32aea8c099cc1c7a7e5a7df67a86bfe3f"
+    },
+    {
+      "path": "assets/tiny-town/tile_0104.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "3befce5d6373d4315f35eeed22752bb1cf7a2ab5d008ce26dd6b4aebbb278978"
+    },
+    {
+      "path": "assets/tiny-town/tile_0106.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "f915896f745a28497de7c86602b64b0a3bcabb7821103965926ea768b5476b18"
+    },
+    {
+      "path": "assets/tiny-town/tile_0108.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "462f00726b47e1363d746524d37d9ef53de426b25cb651057c6f19db97cc5acc"
+    },
+    {
+      "path": "assets/tiny-town/tile_0109.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "d1ff475a1ad0d4fd5d2c2a8b1fe3b96657d10f9c5b87d204138f1d7a58ac9d04"
+    },
+    {
+      "path": "assets/tiny-town/tile_0110.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "0de41607a1269aa7a890461c249528d85b9eeb10745b130e95c8395c8a45b9c1"
+    },
+    {
+      "path": "assets/tiny-town/tile_0119.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "30091d93126c683011d0866c54c755d631af69b97c396c3a6b3e285a9da6a2f8"
+    },
+    {
+      "path": "assets/tiny-town/tile_0120.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "42c3fe979bb36603b5349f87eb2beb31b29459ef72c5b34e421ea0ae67714fd2"
+    },
+    {
+      "path": "assets/tiny-town/tile_0121.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "c23db7cbd39871a8b57be75f3d4b528b8e787997f96fdf367b350f1241e43305"
+    },
+    {
+      "path": "assets/tiny-town/tile_0122.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "d8a941d06fd2373157dfcdcc3681ad2f930c044d64870ce5ef8500e9472d8c59"
+    },
+    {
+      "path": "assets/tiny-town/tile_0127.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "22dc3bd37cc7419f14b51f81e7e2b26794a4143b239c35d9d4288d69dc987432"
+    },
+    {
+      "path": "assets/tiny-town/tile_0130.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town",
+      "reason": "one pixel family for terrain, props and items",
+      "sha256": "1c6b4444519eddc55abe82de5855effc8e9754dc206186712272e8de8e139b26"
+    },
+    {
+      "path": "assets/ui/panel.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town (UI frames)",
+      "changes": "Tiny Town tiles placed side by side by tools/make_frames.py",
+      "reason": "panel and button frames from the same family instead of CSS boxes",
+      "sha256": "f35642388a29a54bb9509ba710aa025e3509a4758417cba673d2dfe5e73b4031"
+    },
+    {
+      "path": "assets/ui/plank.png",
+      "line": "open",
+      "source": "https://kenney.nl/assets/tiny-town",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "title": "Tiny Town (UI frames)",
+      "changes": "Tiny Town tiles placed side by side by tools/make_frames.py",
+      "reason": "panel and button frames from the same family instead of CSS boxes",
+      "sha256": "2b53ca5c489525a2e2a12528bf3d76dbc02322dccfc73254b6f7fca7badcb308"
+    }
+  ],
+  "line": "open"
+}

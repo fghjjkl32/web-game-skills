@@ -40,6 +40,7 @@ The tutorial (pause, dim, center card, spotlight, only the needed input) can be 
 | `sim.mjs` | time-to-goal table |
 | `playtest/steps.json` | real-input playthrough for the driver |
 | `tools/thumb.html` | capture page for the thumbnail and icon |
+| `assets/manifest.json` | provenance of every asset file, checked by `asset-check.mjs` |
 
 ## Skills to try against it
 
@@ -60,6 +61,10 @@ Run from the repository root. Start the server first (step 1).
    ```bash
    python3 skills/asset-harmonize/scripts/asset_sheet.py --out sheet.png --bg "#84c669" --scale 3 \
      town=examples/timber-camp/assets/tiny-town/ dungeon=examples/timber-camp/assets/tiny-dungeon/
+   ```
+   Every shipped file is recorded in `assets/manifest.json` (source, licence, sha256). Check it:
+   ```bash
+   node skills/asset-harmonize/scripts/asset-check.mjs --root examples/timber-camp
    ```
 5. `game-store-kit`: capture the cover and cut store sizes.
    ```bash
