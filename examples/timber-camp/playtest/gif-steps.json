@@ -1,0 +1,36 @@
+[
+ {
+  "label": "fresh game, skip tutorial",
+  "until": "document.body.classList.contains('ready') && window.__game"
+ },
+ {
+  "click": "#btn-new"
+ },
+ {
+  "until": "!document.getElementById('card').hidden"
+ },
+ {
+  "click": "#card-skip"
+ },
+ {
+  "frames": 10
+ },
+ {
+  "label": "click a tree: the player walks over and chops it",
+  "click": [
+   840,
+   446
+  ]
+ },
+ {
+  "move": [
+   1200,
+   640
+  ]
+ },
+ {
+  "record": "clip",
+  "count": 66,
+  "every": 4
+ }
+]

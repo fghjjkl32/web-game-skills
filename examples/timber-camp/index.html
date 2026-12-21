@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timber Camp</title>
+  <link rel="icon" href="assets/tiny-town/tile_0106.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="labels"></div>
+
+  <div id="hud" hidden>
+    <div id="goal" class="panel">
+      <img id="goal-icon" class="px" width="48" height="48" alt="">
+      <div class="goal-body">
+        <div id="goal-text"></div>
+        <div id="goal-bar" class="bar"><i id="goal-fill"></i></div>
+        <div class="goal-meta">
+          <span id="goal-progress"></span>
+          <span id="goal-reward"><span id="goal-reward-label"></span> <img class="px" src="assets/tiny-town/tile_0106.png" width="24" height="24" alt=""><b id="goal-reward-n"></b></span>
+        </div>
+      </div>
+    </div>
+    <div id="stats" class="panel">
+      <div class="stat"><img class="px" src="assets/tiny-town/tile_0106.png" width="40" height="40" alt=""><div><b id="bank">0</b><small id="bank-label"></small></div></div>
+      <div class="stat" id="carry-stat"><img class="px" src="assets/tiny-town/tile_0130.png" width="40" height="40" alt=""><div><b id="carry">0/6</b><small id="pack-label"></small></div></div>
+    </div>
+    <div id="hud-buttons">
+      <button id="hud-tutorial" class="plank small"></button>
+      <button id="hud-lang" class="plank small"></button>
+    </div>
+  </div>
+
+  <div id="tooltip" class="panel" hidden></div>
+  <div id="toast" class="panel" hidden></div>
+  <div id="hint" class="panel" hidden></div>
+
+  <div id="bench" class="panel modal" hidden>
+    <h2 id="bench-title"></h2>
+    <div id="bench-list"></div>
+    <button id="bench-close" class="plank"></button>
+  </div>
+
+  <div id="final" class="panel modal" hidden>
+    <div id="final-pic" class="cabin-pic"></div>
+    <h2 id="final-title"></h2>
+    <p id="final-stats"></p>
+    <button id="final-ok" class="plank"></button>
+  </div>
+
+  <div id="dim" hidden></div>
+  <div id="card" class="panel modal" hidden>
+    <div id="card-pic"></div>
+    <p id="card-text"></p>
+    <div class="row">
+      <button id="card-ok" class="plank"></button>
+      <button id="card-skip" class="plank small"></button>
+    </div>
+  </div>
+
+  <div id="title">
+    <div class="title-art">
+      <img class="px" src="assets/tiny-dungeon/tile_0085.png" width="96" height="96" alt="">
+      <img class="px axe" src="assets/tiny-town/tile_0127.png" width="80" height="80" alt="">
+    </div>
+    <h1 id="title-name">Timber Camp</h1>
+    <div class="row">
+      <button id="btn-continue" class="plank" hidden></button>
+      <button id="btn-new" class="plank"></button>
+    </div>
+    <button id="btn-lang" class="plank small"></button>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

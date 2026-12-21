@@ -1,0 +1,350 @@
+[
+ {
+  "label": "title",
+  "until": "document.body.classList.contains('ready') && window.__game"
+ },
+ {
+  "frames": 30
+ },
+ {
+  "shot": "01-title.png"
+ },
+ {
+  "label": "start",
+  "click": "#btn-new"
+ },
+ {
+  "frames": 10
+ },
+ {
+  "until": "!document.getElementById('card').hidden"
+ },
+ {
+  "shot": "02-card-move.png"
+ },
+ {
+  "click": "#card-ok"
+ },
+ {
+  "frames": 20
+ },
+ {
+  "shot": "03-spotlight-move.png"
+ },
+ {
+  "label": "walk to the first tree",
+  "hold": "ArrowRight",
+  "ms": 700
+ },
+ {
+  "until": "__game.tutorial.step === 1 && !document.getElementById('card').hidden"
+ },
+ {
+  "shot": "04-card-chop.png"
+ },
+ {
+  "click": "#card-ok"
+ },
+ {
+  "keys": [
+   "Space"
+  ],
+  "ms": 1000
+ },
+ {
+  "shot": "05-chopping.png"
+ },
+ {
+  "keys": [
+   "Space"
+  ],
+  "ms": 1300
+ },
+ {
+  "until": "__game.state.felled >= 1 && !document.getElementById('card').hidden"
+ },
+ {
+  "shot": "06-card-deliver.png"
+ },
+ {
+  "click": "#card-ok"
+ },
+ {
+  "frames": 10
+ },
+ {
+  "shot": "07-spotlight-pile.png"
+ },
+ {
+  "label": "trip 1 back",
+  "hold": "ArrowLeft",
+  "ms": 900
+ },
+ {
+  "hold": "ArrowDown",
+  "ms": 260
+ },
+ {
+  "until": "__game.state.delivered === 2"
+ },
+ {
+  "frames": 20
+ },
+ {
+  "shot": "08-first-delivery.png"
+ },
+ {
+  "label": "trip 2",
+  "hold": "ArrowUp",
+  "ms": 260
+ },
+ {
+  "hold": "ArrowRight",
+  "ms": 1000
+ },
+ {
+  "keys": [
+   "Space"
+  ],
+  "ms": 2300
+ },
+ {
+  "hold": "ArrowRight",
+  "ms": 1000
+ },
+ {
+  "keys": [
+   "Space"
+  ],
+  "ms": 2300
+ },
+ {
+  "hold": "ArrowRight",
+  "ms": 800
+ },
+ {
+  "keys": [
+   "Space"
+  ],
+  "ms": 2300
+ },
+ {
+  "frames": 10
+ },
+ {
+  "shot": "09-backpack-full.png"
+ },
+ {
+  "hold": "ArrowLeft",
+  "ms": 2800
+ },
+ {
+  "hold": "ArrowDown",
+  "ms": 260
+ },
+ {
+  "until": "__game.state.delivered === 8"
+ },
+ {
+  "label": "trip 3",
+  "hold": "ArrowUp",
+  "ms": 260
+ },
+ {
+  "hold": "ArrowRight",
+  "ms": 3000
+ },
+ {
+  "keys": [
+   "Space"
+  ],
+  "ms": 2300
+ },
+ {
+  "hold": "ArrowRight",
+  "ms": 400
+ },
+ {
+  "keys": [
+   "Space"
+  ],
+  "ms": 2300
+ },
+ {
+  "hold": "ArrowRight",
+  "ms": 400
+ },
+ {
+  "keys": [
+   "Space"
+  ],
+  "ms": 2300
+ },
+ {
+  "eval": "JSON.stringify({c: __game.state.carried, x: __game.player.x.toFixed(2), y: __game.player.y.toFixed(2)})"
+ },
+ {
+  "hold": "ArrowLeft",
+  "ms": 3800
+ },
+ {
+  "hold": "ArrowDown",
+  "ms": 260
+ },
+ {
+  "until": "__game.state.goal >= 2 && !document.getElementById('card').hidden"
+ },
+ {
+  "shot": "10-card-bench.png"
+ },
+ {
+  "click": "#card-ok"
+ },
+ {
+  "frames": 10
+ },
+ {
+  "shot": "11-spotlight-bench.png"
+ },
+ {
+  "hold": "ArrowUp",
+  "ms": 260
+ },
+ {
+  "hold": "ArrowLeft",
+  "ms": 500
+ },
+ {
+  "hold": "ArrowUp",
+  "ms": 300
+ },
+ {
+  "press": "KeyE"
+ },
+ {
+  "until": "!document.getElementById('bench').hidden"
+ },
+ {
+  "shot": "12-bench.png"
+ },
+ {
+  "click": "#bench-list .up-row:nth-child(1) button"
+ },
+ {
+  "frames": 10
+ },
+ {
+  "click": "#bench-list .up-row:nth-child(2) button"
+ },
+ {
+  "frames": 10
+ },
+ {
+  "shot": "13-upgraded.png"
+ },
+ {
+  "click": "#bench-close"
+ },
+ {
+  "frames": 30
+ },
+ {
+  "shot": "14-next-goal.png"
+ },
+ {
+  "label": "hover the workbench",
+  "move": [
+   216,
+   326
+  ]
+ },
+ {
+  "frames": 5
+ },
+ {
+  "shot": "14b-hover-tooltip.png"
+ },
+ {
+  "eval": "JSON.stringify({goal: __game.state.goal, bank: __game.state.bank, levels: __game.state.levels, tut: __game.tutorial.step, t: Math.round(__game.playSeconds)})"
+ },
+ {
+  "label": "shortcut: dev grant of 24 logs to skip the grind (not real play)",
+  "eval": "__game.state.bank += 24"
+ },
+ {
+  "move": [
+   640,
+   700
+  ]
+ },
+ {
+  "frames": 10
+ },
+ {
+  "shot": "14c-edge-arrow.png"
+ },
+ {
+  "hold": "ArrowDown",
+  "ms": 300
+ },
+ {
+  "hold": "ArrowRight",
+  "ms": 5200
+ },
+ {
+  "frames": 20
+ },
+ {
+  "shot": "15-gate-site.png"
+ },
+ {
+  "press": "KeyE"
+ },
+ {
+  "frames": 30
+ },
+ {
+  "until": "__game.state.built.gate"
+ },
+ {
+  "shot": "16-gate-built.png"
+ },
+ {
+  "label": "shortcut: dev grant of 50 logs",
+  "eval": "__game.state.bank += 50"
+ },
+ {
+  "hold": "ArrowRight",
+  "ms": 3400
+ },
+ {
+  "frames": 20
+ },
+ {
+  "shot": "17-cabin-plot.png"
+ },
+ {
+  "press": "KeyE"
+ },
+ {
+  "until": "!document.getElementById('final').hidden"
+ },
+ {
+  "frames": 30
+ },
+ {
+  "shot": "18-final.png"
+ },
+ {
+  "click": "#final-ok"
+ },
+ {
+  "frames": 20
+ },
+ {
+  "shot": "19-after-final.png"
+ },
+ {
+  "eval": "localStorage.getItem('timber-camp:save')"
+ }
+]

@@ -1,0 +1,6 @@
+{
+  "name": "timber-camp-example",
+  "private": true,
+  "type": "module",
+  "description": "Demo game for the web-game-skills kit. No dependencies, no build step."
+}
