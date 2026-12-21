@@ -1,0 +1,41 @@
+name: Bug report
+description: A skill, script or hook did something wrong.
+labels: [bug]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill or script
+      placeholder: web-game-playtest / cdp-play.mjs
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      placeholder: Claude Code 2.1, Codex CLI, Gemini CLI, Cursor, GitHub Copilot, ...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: OS, Node and Python versions
+      placeholder: macOS 15, Node 22.12, Python 3.12
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands or the prompt you gave the agent. Remove private paths and names.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      render: text

@@ -1,0 +1,27 @@
+name: Skill request
+description: Propose a new skill or a new rule for an existing one.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: symptom
+    attributes:
+      label: What goes wrong today
+      description: A concrete failure you saw in an agent-built game (what a player or reviewer noticed).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What the skill should make the agent do
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How we could check it
+      description: A script, test or eval assertion that shows the failure is prevented.
+  - type: input
+    id: existing
+    attributes:
+      label: Related existing skill
+      placeholder: game-anti-slop
