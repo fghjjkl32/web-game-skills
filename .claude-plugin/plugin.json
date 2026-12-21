@@ -1,7 +1,7 @@
 {
   "name": "web-game-skills",
   "version": "0.1.0",
-  "description": "Agent skills for building browser games: scope intake, real-input playtests, anti-slop checklist, asset matching, balance simulation, Korean UI copy, store images and background process cleanup.",
+  "description": "Agent skills for building browser games: scope intake, real-input playtests, anti-slop checklist, asset lines with licence checks, balance simulation, game feel, saves, performance, P2P multiplayer, deploy, store images, Korean UI copy and background process cleanup.",
   "author": { "name": "fghjjkl32" },
   "repository": "https://github.com/fghjjkl32/web-game-skills",
   "license": "MIT",

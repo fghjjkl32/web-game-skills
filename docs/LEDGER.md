@@ -59,5 +59,7 @@ Note on skill TDD: baseline failures come from real recorded feedback on past ag
 ## Finisher log (2026-12-21, after the first orchestrator stopped)
 - Done: assets committed by its agent (f0421ee, 51d9846). Committed tools/ + CI (07bf848), evals (8e90f2f), issue templates (63cd4b5). Fixed: .omc/ ignored, fake key in asset-lines test tripped the token check, eval --dry-run leaked temp dirs.
 - Checks at 07bf848: run-tests 106 passed, validate-skills 13 skills 0 errors, check-links 0 broken, privacy-check ok with the terms file.
-- Waiting: example agent still editing examples/timber-camp (no CREDITS.md, no docs/images yet).
-- Next: example manifest + asset-check + playtest, READMEs x5, opus review, remote + push + tag.
+- Example finished by its agent (f8e6a1d). Added assets/manifest.json (64 entries, line open), asset-check ok. Playtest re-run by finisher: ko, DPR 2, --raf, title to cabin, 0 console errors, screenshots opened; server stopped with cleanup.sh, no Chrome left.
+- Eval re-run: korean-ui-copy/particles haiku with/without both PASS (recorded in evals/README.md).
+- README.md (ko) and README.en.md written; ja/zh-CN/es delegated to one opus writer.
+- Next: opus review of the whole repo, fixes, rerun checks, remote + push + tag v0.1.0.

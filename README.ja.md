@@ -1,0 +1,251 @@
+[한국어](README.md) | [English](README.en.md) | **日本語** | [简体中文](README.zh-CN.md) | [Español](README.es.md)
+
+# web-game-skills
+
+コーディングエージェントがブラウザゲームを作るたびに繰り返す失敗を防ぐためのスキル集です。オープンな [Agent Skills](https://agentskills.io/specification) 形式（`skills/<name>/SKILL.md`）で書かれているので、同じファイルを Claude Code、Codex CLI、Gemini CLI、Cursor、GitHub Copilot でそのまま使えます。
+
+スキルは全部で 13 個あり、そのうち `process-cleanup` はエージェントのフックとしても動きます。各スキルは、エージェントが守るべきルールと、そのルールを実際に強制するためのスクリプトがセットになっています。ヘッドレスブラウザでゲームを操作するプレイドライバー、アセットの出所チェッカー、バランスシミュレーター、韓国語の助詞選択ツールなどです。
+
+![プレイテストスクリプトで操作している例題ゲーム Timber Camp](docs/images/timber-camp-play.gif)
+
+## なぜ必要か
+
+エージェントに「ゲームを作って」と頼むと、動きはするものの、人が見た瞬間に違和感のあるものが出てくることがよくあります。このリポジトリのルールはどれも、エージェントが実際に作ったゲームで誰かに指摘された問題から生まれました。
+
+| 症状 | 原因 | このキットがすること |
+|---|---|---|
+| 「テストはすべて通過」なのに、スタートボタンを押しても何も起きない | ユニットテストやボットは内部状態しか見ていない。ヘッドレスのタブでは `requestAnimationFrame` が止まることがあり、キャンバスが真っ黒に描画される | `web-game-playtest` が本物のマウス・キー入力でゲームを操作し、ステップごとにスクリーンショットを撮ります。実際にプレイしていないエージェントは、報告の冒頭に「Not actually playtested」と書かなければなりません |
+| 絵文字アイコン、角丸の CSS ボックス、キャンバスの図形で描いたキャラクターのせいで「AI が作ったっぽい」と言われる | エージェントは一番手早く描けるものを選びがち | `game-anti-slop` のチェックリストでこれらを禁止し、`asset-harmonize` がオープンライセンスのアセットパックを探して、パック同士のテイストが合っているかを確認します |
+| ライセンス不明の絵が紛れ込む、またはクレジット表記が抜ける | 「無料」と書かれたページをライセンスと取り違える | すべてのアセットについて出所・ライセンス・sha256 を `assets/manifest.json` に記録します。`asset-check.mjs` は NC・ND・不明なライセンスを拒否し、CC-BY などの表記を `THIRD_PARTY_NOTICES.md` にまとめます |
+| 新しいものが解放されるまで、同じ周回を 2 時間繰り返す羽目になる | 机上で計算したバランスは、どこかで 2 倍ほどずれているのが普通 | `game-balance-sim` が複数のプレイヤータイプについて、マイルストーン到達時間と詰まる箇所を数秒で計算します |
+| 韓国語 UI に「삽가」「물으로」のような誤った助詞が出る | 変数の後ろに助詞を固定で書いている | `korean-ui-copy` の `josa.js` が、最後の文字のパッチム（終声）、ㄹ の規則、数字や略語まで考慮して助詞を選びます |
+| エージェントの作業が終わった後も、開発サーバーやヘッドレス Chrome が何時間も CPU を使い続ける | バックグラウンドプロセスの存在を忘れる。しかも `pkill node` ではユーザー自身のプロセスまで巻き込まれる | `process-cleanup` はエージェントが起動した PID だけを記録し、それだけを停止します |
+| アップデートしたらセーブデータが消えた | 読み込みに失敗した古いセーブを上書きしたり、`localStorage.clear()` で同じオリジンの別ゲームまで消したりする | `save-migration` が、マイグレーションとバックアップ付きのバージョン管理されたストアを提供します |
+| 手早くプロトタイプが欲しかっただけなのに、批評ラウンドやストア用画像まで付いてきて、トークン代もかさんだ | 始める前に目標を決めていなかった | `game-scope` が最初にレベル・予算・使うスキル・アートの系統を尋ねて `brief.md` に記録します。ほかのスキルはすべて、まずこのファイルを読みます |
+
+## スキル一覧
+
+| スキル | 役割 | 使う場面 | 成果物 |
+|---|---|---|---|
+| `game-scope` | レベル（プロトタイプ、デモ、作り込んだ無料公開版、商用）、トークン予算、使うスキル、アートの系統（code、open、gen）を 1 画面で尋ねる | 新しいゲーム、大きな機能追加、スコープや予算の変更、残しておくべき好みのフィードバック | `.web-game-skills/brief.md`、`.web-game-skills/rules.md` |
+| `game-anti-slop` | 見た目・わかりやすさ・オンボーディング・成長・戦闘・文言のチェックリストと、複数の批評役によるレビューループ | デザイン案ができたとき、ビルドを人に渡す前 | チェックリストの結果、分野ごとの 1〜10 点の採点と具体的な修正案 |
+| `asset-harmonize` | アートの系統を決め、オープンなパックを探してダウンロードし、テイストを比較し、パレットに合わせて再着色し、出所を記録する | スプライト・タイル・UI・アイコン・サウンドが必要なとき、リリース前のライセンス確認 | 比較シートの PNG、再着色した画像、`assets/manifest.json`、`THIRD_PARTY_NOTICES.md` |
+| `game-balance-sim` | 経済まわりの式を純粋なモジュールに切り出し、ヘッドレスでシミュレーションする | アップグレード、解放、放置系・インクリメンタル系の成長 | 戦略ごとのマイルストーン到達時間表、詰まる箇所の一覧、目標時間に合わせて調整したパラメーター |
+| `korean-ui-copy` | 韓国語の助詞の自動選択と UI の文体ルール（ボタンは名詞形か「~하기」、説明は 합니다体〔丁寧な叙述体〕の 1 文） | 韓国語の UI テキストを書く・レビューするとき | `josa()` と `format()` を通した文字列、修正した文言 |
+| `game-feel` | ヒットストップ、トラウマ値ベースの画面揺れ、イージング、効果音のタイミング、急かさない入力ペース | アクションの手応えがない、または揺れが強すぎて不快なとき | `feel.mjs` のヘルパーで作ったイベントごとのフィードバック |
+| `save-migration` | バージョン付きセーブ、マイグレーション、バックアップ、プレフィックス付きキー | セーブ形式が変わるとき、既存セーブを持つ人へアップデートを配るとき | `save.mjs` のストアと、バージョンごとのテスト用フィクスチャー |
+| `game-performance` | フレーム時間のパーセンタイルとカクつきを計測し、よくある原因を順番に調べる | フレーム落ち、起動が遅い、高 DPI での負荷、ローエンド端末 | `frame-probe.mjs` の結果（p50、p95、p99、カクつき回数）、画質設定 |
+| `p2p-multiplayer` | ホスト権威型の WebRTC、参加コード、ホストが抜けたときの処理 | ゲームサーバーなしでブラウザ同士のオンラインプレイをしたいとき | ホストとクライアントの構成、2 タブ・2 台での確認手順 |
+| `web-game-playtest` | 本物の入力でヘッドレス Chrome を操作するドライバーと、プレイテストのルール | ビルドを人に渡す前、ヘッドレスでゲームが固まる・真っ黒になるとき | スクリーンショット、`console.log`、決まった形式のプレイテスト報告 |
+| `web-game-deploy` | 単一 HTML ビルド、GitHub Pages、itch.io、CDN キャッシュの落とし穴 | 開発サーバー以外のどこかにゲームを公開するとき | `inline-build.mjs` で作った 1 つの HTML ファイル、デプロイのチェックリスト |
+| `game-store-kit` | サムネイル・カプセル・アイコン・スクリーンショットのルールとサイズ、GIF・WebP・MP4 のクリップ | ストアページ、ゲームポータル、コミュニティへの投稿、README の画像 | 全サイズの画像（`fit.py`）、クリップ（`clip.sh`） |
+| `process-cleanup` | エージェントが起動したプロセスだけを記録・停止する。スキルとしても、各エージェントのフックとしても動く | 開発サーバーやヘッドレスブラウザを起動するとき、セッションを終えるとき | 記録ファイルと、停止したプロセスの一覧 |
+
+どの場面でどのスキルを使うかは、[AGENTS.md](AGENTS.md) でエージェントに伝えています。
+
+## 仕組み
+
+### スキルは必要なときだけ読み込まれる
+
+Agent Skills では、エージェントは起動時に各スキルの `name` と `description` だけを読みます。1 スキルあたり 100 トークン程度です。タスクが description に合ったときに初めてその `SKILL.md` を読み、本文が指している `references/` のファイルは必要な場合にだけ開き、`scripts/` は中身を読まずに実行します。そのため、13 個のスキルを入れておいても、ゲームと関係のない作業ではほとんどコストがかかりません。
+
+```
+skills/web-game-playtest/
+  SKILL.md          ← read when the task matches (75 lines)
+  references/       ← read only when the body points there
+  scripts/          ← run, not read (cdp-play.mjs)
+```
+
+### 流れ
+
+```mermaid
+flowchart TD
+  A[game-scope<br/>レベル・予算・スキル・アートの系統] --> B[".web-game-skills/brief.md<br/>rules.md"]
+  B --> C[asset-harmonize<br/>系統の確認・アセット選定・マニフェスト作成]
+  B --> D[game-anti-slop<br/>デザイン案のレビュー]
+  C --> E[制作]
+  D --> E
+  E -.必要に応じて.-> F[game-feel · game-balance-sim · korean-ui-copy<br/>save-migration · p2p-multiplayer · game-performance]
+  F -.-> E
+  E --> G[web-game-playtest<br/>本物の入力でプレイし、スクリーンショットを確認]
+  G --> H[game-anti-slop<br/>引き渡し前のチェックリストと批評ループ]
+  H -->|8 点未満の分野| E
+  H --> I[web-game-deploy]
+  I --> J[game-store-kit]
+  P[process-cleanup<br/>セッション中ずっと PID を記録し、最後に片付ける] -.-> G
+```
+
+`brief.md` のレベルと予算によって、各スキルがどこまで手間をかけるかが決まります。プロトタイプなら批評ループとストア用画像は省き、プレイテストも 5 分、スクリーンショット 3〜5 枚にとどめます。`rules.md` にはユーザーの好みのルール（「ピンク中心の配色は禁止」「チュートリアル中はほかの入力を受け付けない」など）が日付付きで 1 行ずつ貯まっていき、キットの既定値より優先されます。
+
+### プレイテストドライバー
+
+`skills/web-game-playtest/scripts/cdp-play.mjs` は依存パッケージのない Node スクリプトです。使い捨てのプロファイルで専用のヘッドレス Chrome を起動し、WebSocket で Chrome DevTools Protocol に接続して、JSON で書いたステップ（`click`、`hold`、`until`、`shot` など）を順に実行します。
+
+- Chrome は SwiftShader で描画し、バックグラウンドでのスロットリングを切った状態で起動するので、キャンバスが真っ黒になりません。
+- マウス入力は CDP の `Input` イベントで送ります。スタートボタンを見えないレイヤーが覆っていれば、プレイヤーのときと同じようにクリックが遮られます。`element.click()` ではこの問題は見つかりません。
+- キー入力はページ内で `KeyboardEvent` として発行します。CDP のキーイベントだと、ヘッドレスモードでフレームが止まることがあるためです。
+- `--raf` を付けると `requestAnimationFrame` がキューになり、`{"frames": n}` で正確に 1/60 秒ずつ進みます。`performance.now()` も同じだけ進むので、遅いマシンでも同じステップから同じ結果が得られます。
+- Chrome は終了時に必ず停止します。エラーや Ctrl-C で終わった場合も同じです。`localStorage` のバックアップと削除は指定したキーのプレフィックスに限って行い、プレフィックスなしの削除は拒否します。
+
+### プロセスの追跡
+
+`process-cleanup` のルールは 1 つだけです。エージェントが起動したものだけを止めること。
+
+1. `track.sh -- <command>` で起動したプロセスと、シェルコマンドの前後でフックが新たに見つけた開発サーバーや `--remote-debugging-port` 付きのプロセスを記録します。対象になるのはエージェントのプロセスの子孫か、PID 1 に切り離されたプロセスだけなので、ユーザーが自分のターミナルで起動したものが記録されることはありません。
+2. 記録には PID とプロセスの開始時刻を残します。片付けの時点で開始時刻が一致しなければ、その PID は別のプログラムに再利用されたと判断して飛ばします。
+3. セッションが終わると、そのセッションの記録とその子プロセスだけを停止します。すでに終了したエージェントが残したものは、次のセッション開始時に片付けます。
+
+テスト（`skills/process-cleanup/tests/test-proctrack.sh`）では実際にダミーサーバーを起動し、エージェントのプロセスは止まり、以前からあったプロセス・無関係なプロセス・偽造した記録は残ることを確かめています。
+
+### アートの系統
+
+ゲームごとに、絵の出所を 1 つ選びます。この分け方は [HKUDS/Game-Anything](https://github.com/HKUDS/Game-Anything) のやり方にならっています。
+
+| 系統 | 絵の出所 | 使える条件 |
+|---|---|---|
+| `code` | 外部ファイルを使わずコードで描く（Canvas と SVG、Three.js のジオメトリ、シェーダー、プロシージャル生成） | いつでも |
+| `open` | オープンライセンスのアセットパック（Kenney、Pixel Frog、Quaternius、Poly Haven など） | ダウンロードでき、ライセンスを確認済みのとき |
+| `gen` | AI で生成した画像 | エージェントに画像生成ツールがあるか、同梱アダプター（OpenAI、Gemini）用の API キーが設定されているとき |
+
+- `asset-lines.mjs` は、このマシンで使える系統を報告します。アセットのホストに接続できるか、パックがすでにリポジトリにあるか、キーの環境変数が設定されているかを調べます。キーは存在だけを確認し、値は一切表示しません。`game-scope` は、ここで報告された系統だけを選択肢に出します。
+- 上位の系統は下位の系統を含みます。`gen` のプロジェクトには `open` と `code` のファイルも入れてよく、`open` のプロジェクトには `code` のファイルを入れてかまいません。
+- `asset-add.mjs` はファイルのハッシュを取ってマニフェストに追加します。`asset-check.mjs` は、マニフェストにないファイル、ファイルが消えたエントリ、ハッシュの不一致、宣言した系統より上のファイル、NC・ND・不明なライセンスがあると失敗します。`--notices` を付けると、クレジット表記が必要なライセンスについて `THIRD_PARTY_NOTICES.md` を書き出します。
+- `gen` の系統は、固定したスタイル仕様と、人が承認した基準画像 1 枚から始めます。派生画像は基準画像を参照として添えて生成し、スタイル仕様が変わっていれば生成を拒否します。プロバイダーの呼び出しには費用がかかるので、`--yes` がなければ何も送信しません。
+
+## 対応エージェントとインストール
+
+| エージェント | インストール | プロジェクトのスキル | ユーザーのスキル | process-cleanup のフック |
+|---|---|---|---|---|
+| Claude Code | プラグインマーケットプレイス（下記） | `.claude/skills/` | `~/.claude/skills/` | プラグインに同梱 |
+| Codex CLI | `npx skills add` またはコピー | `.agents/skills/` | `~/.agents/skills/` | [codex-hooks.json](skills/process-cleanup/adapters/codex-hooks.json) |
+| Gemini CLI | `npx skills add` またはコピー | `.gemini/skills/`、`.agents/skills/` | `~/.gemini/skills/`、`~/.agents/skills/` | [gemini-settings.json](skills/process-cleanup/adapters/gemini-settings.json) |
+| Cursor | `npx skills add` またはコピー | `.agents/skills/`、`.cursor/skills/` | `~/.agents/skills/`、`~/.cursor/skills/` | [cursor-hooks.json](skills/process-cleanup/adapters/cursor-hooks.json) |
+| GitHub Copilot | `npx skills add` またはコピー | `.github/skills/`、`.agents/skills/` | `~/.copilot/skills/`、`~/.agents/skills/` | [copilot-hooks.json](skills/process-cleanup/adapters/copilot-hooks.json) |
+
+パスは 2026-12-21 に各エージェントの公式ドキュメントで確認したもので（[docs/research-notes.md](docs/research-notes.md)）、バージョンによって変わる可能性があります。
+
+リポジトリは今のところ非公開です。以下のコマンドは、アクセス権のある GitHub アカウントで git の認証を済ませておけば（たとえば `gh auth login`）使えます。
+
+**Claude Code**（スキルとフックをインストールします）
+
+```
+/plugin marketplace add fghjjkl32/web-game-skills
+/plugin install web-game-skills@web-game-skills
+```
+
+**npx skills**（[vercel-labs/skills](https://github.com/vercel-labs/skills)、Node 22.20 以上）
+
+```bash
+npx skills add fghjjkl32/web-game-skills            # into the current project
+npx skills add fghjjkl32/web-game-skills -g         # for your user account
+npx skills add fghjjkl32/web-game-skills -a <agent> # for one agent only
+```
+
+**手動でコピー**
+
+```bash
+git clone https://github.com/fghjjkl32/web-game-skills.git
+mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # pick the path from the table
+```
+
+フックのないエージェントでは、プロジェクトの `AGENTS.md` に [process-cleanup の 2 行](skills/process-cleanup/SKILL.md#automatic-mode-with-hooks) を追加してください。
+
+## 使ってみる
+
+いつもどおりエージェントに話しかけても、スキル名を直接指定してもかまいません。
+
+```
+落ちてくるリンゴをカゴで受け止めるブラウザゲームを作りたい。まず game-scope で範囲を決めよう。
+```
+
+```
+今のビルドを実際にプレイして、スクリーンショットを確認して。初めて遊ぶ人がどこで詰まるか教えてほしい。
+```
+
+```
+アップグレード費用をシミュレーションして。2 つ目のエリアは 20 分以内に終わるようにしたい。
+```
+
+```
+すべてのアセットの出所とライセンスを確認して、クレジットが必要なものは THIRD_PARTY_NOTICES にまとめて。
+```
+
+## 例題ゲーム：Timber Camp
+
+[examples/timber-camp](examples/timber-camp) は、キットのルールに沿って作った小さなゲームです。木を切って丸太をキャンプまで運び、作業台で道具をアップグレードして、最後に門と小屋を建てます。ビルド工程も依存パッケージもありません。
+
+- 絵は Kenney の CC0 パック（Tiny Town、Tiny Dungeon、Input Prompts Pixel）を使っています。すべてのファイルが `assets/manifest.json` に載っていて、`asset-check.mjs` を通過します。
+- チュートリアルはコーチマーク方式です。ゲームが一時停止して画面が暗くなり、カードが 1 枚表示されたあと、対象だけが照らされ、必要な操作だけを受け付けます。
+- 経済まわりの式はすべて `src/economy.js` にあり、ゲーム本体と `sim.mjs` の両方がこれを読み込みます。
+- `playtest/steps.json` は、初めて遊ぶプレイヤーと同じ順序でゲームを進めます。
+
+```bash
+cd examples/timber-camp
+python3 -m http.server 5417 --bind 127.0.0.1    # a port no other game uses
+node ../../skills/web-game-playtest/scripts/cdp-play.mjs \
+  --url "http://127.0.0.1:5417/?dev&lang=en" --steps playtest/steps.json --out playtest-out/ --raf
+node sim.mjs                                    # balance table
+node ../../skills/asset-harmonize/scripts/asset-check.mjs
+```
+
+| チュートリアルカード | 作業台 |
+|---|---|
+| ![次の操作に使うキーとマウスを示すチュートリアルカード](docs/images/timber-camp-tutorial.png) | ![作業台で斧とリュックをアップグレードしているところ](docs/images/timber-camp-upgrade.png) |
+
+## リポジトリの構成
+
+```
+skills/<name>/          13 skills: SKILL.md, references/, scripts/, tests/
+hooks/hooks.json        process-cleanup hook for the Claude Code plugin
+.claude-plugin/         Claude Code plugin and marketplace manifests
+AGENTS.md               tells agents which skill to use when
+examples/timber-camp/   example game
+evals/                  with/without-skill eval cases and their runner
+tools/                  tests, skill format check, link check, privacy check
+docs/                   research notes, work log, README images
+```
+
+## 動作環境
+
+- Node 22 以上。プレイテストドライバーは Node 組み込みの WebSocket を使います。ほかの Node スクリプトにも依存パッケージはありません。
+- Chrome または Chromium（プレイテストとストア用画像の撮影に使用）。
+- Python 3.9 以上と Pillow（比較シート、再着色、ストア用画像のサイズ調整に使用。`python3 -m pip install pillow`）。
+- ffmpeg（GIF・WebP・MP4 のクリップに使用）。
+- bash と `ps`（プロセスの片付けに使用）。macOS と Linux で動きます。Windows では WSL を使ってください。
+
+リポジトリ自体のチェック方法：
+
+```bash
+bash tools/run-tests.sh
+node tools/validate-skills.mjs
+node tools/check-links.mjs
+bash tools/privacy-check.sh
+node evals/selftest.mjs
+```
+
+## 制限事項
+
+- **このキットでゲームが面白くなるわけではありません。** 面白さやデザインのセンスを与えるものではありません。主張しているのは、上に挙げた失敗を防げるということだけで、その裏付けはスクリプトのテストと評価ケースです。
+- ルールは、エージェントが作ったゲームに対する 1 人のフィードバックから生まれたものです。好みが違う場合は `.web-game-skills/rules.md` に自分のルールを書いてください。キットの既定値より優先されます。
+- エージェントは指示を飛ばすことがあります。小さなモデルでは、一覧にスキルが表示されていても一度も開かないことがありました（結果は [evals/README.md](evals/README.md) を参照）。
+- スキルを読んで従うにはトークンがかかります。`game-scope` でレベルと予算を下げれば、批評ラウンドとスクリーンショットが減ります。
+- 評価ケースは 12 個で、Claude Code で実行したのはそのうち 4 個、モードごとに 1〜2 回だけです。スキルがエージェントの振る舞いを変えるかどうかを示すもので、品質のベンチマークではありません。
+- `gen` のアダプターは公式ドキュメントをもとに書き、偽のレスポンスでテストしていますが、実際の有料 API にはまだ接続していません。
+
+## ロードマップ
+
+- **ブラインド A/B 品質テスト**：同じプロンプトから、キットあり・なしでパズル、アクション、成長系のゲームを作り、どちらがどちらか知らない人に遊んで比べてもらいます。結果はどちらに転んでもこの README で公開します。
+- 評価ケースを増やし、1 ケースあたりの実行回数も増やします。
+- 評価ランナーを、より多くのエージェントで実際に動かします（今のところ実行したのは Claude Code だけです）。
+
+## コントリビュート
+
+[CONTRIBUTING.en.md](CONTRIBUTING.en.md) を参照してください。バグ報告とスキルの要望は issue テンプレートから受け付けています。
+
+## 謝辞
+
+アートを `code`・`open`・`gen` の系統に分ける考え方は、[HKUDS/Game-Anything](https://github.com/HKUDS/Game-Anything)（MIT）から着想を得ました。
+
+## ライセンス
+
+[MIT](LICENSE)。例題ゲームに含まれる Kenney のアセットは CC0 で、各パックのライセンスファイルはアセットと同じ場所に置いてあります。
