@@ -33,7 +33,7 @@ test('offline but packs already in the repo: open stays available', () => {
 });
 
 test('key presence turns on gen without printing the value', () => {
-  const secret = 'sk-test-should-never-appear';
+  const secret = 'fake-key-value-should-never-appear';
   const r = run('asset-lines.mjs', ['--json', '--offline', '--root', project()], { env: { PATH: process.env.PATH, OPENAI_API_KEY: secret, FAL_KEY: 'x' } });
   assert.equal(r.code, 0, r.out);
   assert.ok(!r.out.includes(secret));
