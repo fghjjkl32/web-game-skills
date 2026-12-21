@@ -1,32 +1,52 @@
 ---
 name: asset-harmonize
-description: Use when a browser game needs sprites, tiles, UI frames, icons or sound effects, when someone is about to draw game art with canvas shapes, SVG or emoji, when a new asset pack is being added next to existing art, or when assets "don't match", "look pasted in" or "look cheap".
+description: Use when a browser game needs sprites, tiles, UI frames, icons, fonts or sound effects, when choosing between drawing art in code, open asset packs or AI-generated images, when someone is about to draw characters with canvas shapes, SVG or emoji, when a new pack is added next to existing art, when assets "don't match", "look pasted in" or "look cheap", or before shipping to check asset licences and credits.
 ---
 
 # Asset Harmonize
 
 Read `.web-game-skills/brief.md` and `.web-game-skills/rules.md` first if they exist (see `game-scope`): follow their level, budget and rules over the defaults here.
 
-Self-drawn shapes and emoji look like placeholders, and two good packs side by side can still clash (one has thick black outlines, the other none). This skill finds free game-ready packs, checks that they match before they go in, recolors them to the game, and records licenses.
+Self-drawn shapes and emoji look like placeholders, and two good packs side by side can still clash (one has thick black outlines, the other none). This skill picks where art comes from, checks that it matches before it goes in, recolors it to the game, and records where every shipped file came from.
 
-## 1. Find packs (CC0 first)
+## 1. Pick the art line
 
-| Source | License | Notes |
+Every project ships from one declared line. Lines combine upward: `gen` may also ship `open` and `code` files; `open` may also ship `code` files.
+
+| Line | Source | Available when |
 |---|---|---|
-| kenney.nl | CC0 | Largest consistent set: platformer, UI, input prompts, 1-bit, particles, sounds |
-| opengameart.org | mixed | Filter by CC0; check every file's license, not the collection's |
-| itch.io (search "CC0 assets") | per pack | Read the pack page; "free" is not a license |
-| game-icons.net | CC BY 3.0 | One consistent icon style; needs attribution |
+| `code` | drawn by code: Canvas/SVG paths, Three.js geometry, shaders, procedural art from game data | always |
+| `open` | open-licence packs ([references/open-sources.md](references/open-sources.md)) | a download host is reachable or packs are already in the repo, and the licence is verified |
+| `gen` | AI-generated images ([references/gen-line.md](references/gen-line.md)) | the host has an image tool, or a key for a bundled adapter is set |
 
-Prefer one family per game. Before adding a second family, run step 3.
+Whatever the line, code still draws world composition driven by game state, UI layout, motion and effects.
 
-## 2. Download
+See what this machine can do (pass `--host-image-tool` if your host has a built-in image generator; key variables are checked for presence only):
 
 ```bash
-bash <skill-dir>/scripts/kenney_fetch.sh tiny-dungeon assets-src/   # unzips to assets-src/tiny-dungeon/
+node <skill-dir>/scripts/asset-lines.mjs            # human summary
+node <skill-dir>/scripts/asset-lines.mjs --json     # {lines, code, open, gen, default, reason}
+```
+
+Choose by fit to the interaction and the art direction, not by what is quickest:
+
+- **Characters, props and tiles: prefer `open`, or `gen` when no family fits and gen is available.** Hand-drawn canvas or SVG characters read as crude and "AI-made" to players. Do not draw them in code unless the style is geometric on purpose or the user picked `code`.
+- **`code` fits** procedural or geometric styles (neon vector, blueprint, low-poly from primitives, abstract puzzles), effects, particles, UI frames built from the world's materials, and anything whose shape follows live state.
+- **`gen` fits** an original look no pack covers, key art, and a cast that must share one precise style. It costs money per image and needs an approved anchor.
+
+Record the choice in `.web-game-skills/brief.md` (`art_line:` and `art_style:`, written by `game-scope`) and one line of reasons per asset group in the manifest's `reason` field.
+
+## 2. Find and download (open line)
+
+Start from [references/open-sources.md](references/open-sources.md). Prefer one family per game. Before adding a second family, run step 3. Pass on NC, ND and unknown licences, and "free" with no licence.
+
+```bash
+bash <skill-dir>/scripts/kenney_fetch.sh tiny-dungeon assets-src/   # unzips to assets-src/tiny-dungeon/, prints zip sha256
 ```
 
 Kenney pages carry no direct zip link: the script reads `data-download-id` from the page and asks `/download-link/<id>` with a `Referer` header (without it the API answers forbidden).
+
+Pin downloads: record the source page and the zip's sha256 (printed by the script, or `shasum -a 256 file.zip`) in the manifest entry's `changes` or an `assets-src/SOURCES.md`, and keep the downloaded pack in the repo (`assets-src/`) as the offline copy. Hosts change files and pages disappear; the build must not depend on them.
 
 Pitfalls:
 - **Open the PNG before choosing by name.** Names describe the surface, not the body: a "dirt" block can be grey rock inside; "sand"/"grass" blocks may be the brown earth you wanted.
@@ -42,13 +62,14 @@ python3 <skill-dir>/scripts/asset_sheet.py --out compare.png --bg "#55707a" \
   current=src/assets/player.png,src/assets/tree.png candidate=assets-src/new-pack/PNG/
 ```
 
-Each group is a row at native scale on the game's background, bottoms aligned. Printed per sprite: saturation, brightness, `edge` (share of the silhouette that is dark: above ~0.5 means an outline) and height. Open the sheet and check:
+Each group is a row at native scale on the game's background, bottoms aligned. Printed per sprite: saturation, brightness, `edge` (share of the silhouette that is dark: above ~0.5 means an outline) and height. Open the sheet and check at play scale:
 
-- **Outline**: all packs outlined, or none.
+- **Outline**: all sources outlined, or none.
 - **Saturation/brightness**: within ~0.1 of each other, or recolor.
-- **Scale**: a character and a door should make sense together at the scale you will draw them; pixel density should match (do not mix 16px and 64px art at the same on-screen size).
+- **Scale**: a character and a door make sense together at the scale you will draw them; pixel density matches (do not mix 16px and 64px art at the same on-screen size).
+- **Pivots**: feet on the same baseline through each animation cycle; frames do not jitter.
 
-If outline style differs, do not use the pack. Recoloring fixes color, not line work.
+If outline style differs, do not use the pack. Recoloring fixes color, not line work. The same sheet works for generated images and code-baked sprites next to pack art.
 
 ## 4. Recolor to the game palette
 
@@ -57,20 +78,40 @@ python3 <skill-dir>/scripts/recolor.py --palette "#1d2b3a,#3e6b5a,#8fbf7a,#f2e8c
   assets-src/new-pack/PNG/ --out src/assets/recolored/
 ```
 
-`ramp` (default) maps brightness onto the palette so shading survives; `nearest` snaps to palette colors for pixel art; `--mix 0.5` tints instead of replacing; `--keep-dark` preserves outlines. Originals are never overwritten. Re-run the comparison sheet afterwards.
+`ramp` (default) maps brightness onto the palette so shading survives; `nearest` snaps to palette colors for pixel art; `--mix 0.5` tints instead of replacing; `--keep-dark` preserves outlines. Originals are never overwritten. Re-run the comparison sheet afterwards, and describe the change in the manifest's `changes`.
 
 For monochrome icons, a CSS `mask-image` + `background-color` recolors at runtime without new files. If the page is hosted under a different base path, build mask URLs from JS as absolute URLs (`new URL('assets/x.png', location.href).href`); relative `url()` in a CSS variable resolves against the stylesheet's folder.
 
-## 5. Record licenses
+## 5. Record provenance: `assets/manifest.json`
 
-Add every pack to `CREDITS.md` as you add it, and copy the pack's license file next to the assets:
+Every shipped asset file has one entry. Never write `sha256` by hand; let the helper hash it:
 
-```markdown
-| Pack | Author | License | Source | Used for |
-|---|---|---|---|---|
-| Tiny Dungeon | Kenney | CC0 1.0 | https://kenney.nl/assets/tiny-dungeon | tiles, hero |
+```bash
+node <skill-dir>/scripts/asset-add.mjs assets/tiles/ --line open --title "Tiny Dungeon" \
+  --source https://kenney.nl/assets/tiny-dungeon --author Kenney --license CC0-1.0 \
+  --reason "one pixel family for tiles and cast"
+node <skill-dir>/scripts/asset-add.mjs assets/fx/spark.png --line code --changes "baked by tools/fx.mjs"
+node <skill-dir>/scripts/asset-add.mjs assets/tiles/wall.png --changes "recolored to palette"   # re-hash after an edit
 ```
 
-CC0 needs no credit, but recording it lets anyone verify the license later. CC BY needs visible credit in the game.
+Paths are relative to `--root` (default `.`). Entry fields, licence ids and generated-image fields: [references/manifest.md](references/manifest.md).
 
-Requirements: Python 3.9+ with Pillow (`python3 -m pip install pillow`), curl, unzip.
+Check before every handoff or deploy:
+
+```bash
+node <skill-dir>/scripts/asset-check.mjs [--root .] [--manifest assets/manifest.json] [--assets-dir assets] [--line open] [--notices]
+```
+
+It exits 1 and lists every problem: a shipped file with no entry, an entry whose file is gone, a sha256 mismatch, an entry above the declared line (a `gen` image in an `open` project), a missing, unknown, NC or ND licence, and for `gen` assets a missing prompt, model or anchor link. Licence texts (`License.txt`, `OFL.txt`) may sit next to assets without entries.
+
+Attribution licences (CC-BY-*, OFL-1.1, Apache-2.0, MIT): `--notices` writes `THIRD_PARTY_NOTICES.md` (title, file, author, source, licence link, changes). Ship it, keep each pack's original licence file next to its assets, and show credits in the game (a Credits screen). CC0 needs no credit; the entry still lets anyone verify it later.
+
+## 6. Generated images (gen line)
+
+Follow [references/gen-line.md](references/gen-line.md): freeze a style and camera spec, generate and approve one hero anchor, derive every other image from it, check alpha with `scripts/alpha-check.mjs`, and record provider, model and the full prompt. A host's built-in image tool works the same way; record its output with `asset-add.mjs --line gen`.
+
+Requirements: Node 22+ (manifest, lines, gen scripts; no packages), Python 3.9+ with Pillow for `asset_sheet.py` and `recolor.py` (`python3 -m pip install pillow`), curl and unzip for `kenney_fetch.sh`.
+
+Tests: `node --test <skill-dir>/tests/*.test.mjs`
+
+Asset-line model inspired by HKUDS/Game-Anything (MIT).

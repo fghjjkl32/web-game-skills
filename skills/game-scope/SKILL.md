@@ -19,12 +19,15 @@ Ask in the user's language. Present all questions together; accept "use defaults
 3. Session      play length per session: 5 min / 15 min [default] / 30+ min
 4. Platform     PC keyboard+mouse [default] / mobile touch / both
 5. Players      single [default] / local multi / online (P2P)
-6. Art          CC0 pack style: pixel / flat vector [default] / low-poly 3D / decide later
+6. Art line     only lines available here (see below): open packs [default] / generated images / drawn in code
+                + style: pixel / flat vector / low-poly 3D / other
 7. Language(s)  UI languages, first one is the source [default: the user's language]
 8. Save         none / local save [default] / cloud
 9. Deploy       local only / single HTML / GitHub Pages [default] / itch.io / other
 10. Skills      pre-checked by level (table below); add or remove any
 ```
+
+Before asking, run `node <asset-harmonize-dir>/scripts/asset-lines.mjs --json` (add `--host-image-tool` if your host can generate images) and offer only the lines in `lines`. Default: `open` when available, else `gen`, else `code`. Characters, props and tiles drawn in code look crude, so recommend `code` as the main line only for geometric or procedural styles; the user may still pick it. Details: `asset-harmonize`.
 
 Agents cannot measure tokens exactly. Translate the budget into limits the agent can count (rounds, screenshots, sub-agents). Where the agent shows usage (Claude Code `/cost`, Codex `/status`, Gemini CLI `/stats`), report it at milestones; when close to the budget, stop and ask before continuing.
 
@@ -38,7 +41,8 @@ budget: normal         # light | normal | generous | custom: <limit>
 session: 15 min
 platform: pc
 players: single
-art: flat vector, Kenney packs
+art_line: open         # code | open | gen (asset-harmonize checks shipped files against it)
+art_style: flat vector, Kenney packs
 languages: [ko, en]
 save: local
 deploy: github-pages
@@ -54,7 +58,7 @@ Create `.web-game-skills/rules.md` if missing (see section 4). Commit both files
 |---|---|---|---|---|
 | game-anti-slop | Look + Understanding core items | full checklist, 1 critic pass | full checklist, critic loop to >= 8 | + accessibility items |
 | web-game-playtest | 5 min, 3-5 shots | 15 min | 30 min, DPR 1 and 2 | 30 min + every mode/platform |
-| asset-harmonize | one pack, no recolor | compare sheet | compare + recolor + CREDITS | same |
+| asset-harmonize | one family, manifest | + compare sheet | + recolor, asset-check, notices | same |
 | game-balance-sim | off | if there is an economy | yes | yes, with sweeps |
 | game-feel | off | hit feedback only | full | full |
 | korean-ui-copy | if Korean | if Korean | yes | yes |
@@ -98,4 +102,4 @@ Every skill reads `rules.md` before its own defaults; rules there override the k
 
 ## 5. Changing scope
 
-If the user later raises or lowers the level or budget, update `brief.md` (keep the old line as a comment with the date) and re-check which skills turn on.
+If the user later raises or lowers the level or budget, update `brief.md` (keep the old line as a comment with the date) and re-check which skills turn on. If `art_line` changes, run `asset-check.mjs` from `asset-harmonize` again.
