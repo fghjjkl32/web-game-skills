@@ -1,0 +1,13 @@
+{
+  "name": "web-game-skills",
+  "owner": { "name": "fghjjkl32" },
+  "plugins": [
+    {
+      "name": "web-game-skills",
+      "source": "./",
+      "description": "Agent skills for building browser games.",
+      "version": "0.1.0",
+      "category": "development"
+    }
+  ]
+}

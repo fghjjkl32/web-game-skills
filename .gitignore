@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+playtest-out/
+*.log
+__pycache__/
+/tmp/

@@ -1,0 +1,17 @@
+{
+  "description": "process-cleanup: record background dev servers and headless browsers started by the agent and stop only those when the session ends",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/process-cleanup/scripts/proctrack.sh\" hook start", "timeout": 15 } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/process-cleanup/scripts/proctrack.sh\" hook pre", "timeout": 10 } ] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/process-cleanup/scripts/proctrack.sh\" hook post", "timeout": 10 } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/skills/process-cleanup/scripts/proctrack.sh\" hook end", "timeout": 15 } ] }
+    ]
+  }
+}
