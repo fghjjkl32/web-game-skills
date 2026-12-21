@@ -111,11 +111,11 @@ blur the comparison (a personal skill may teach the same thing).
 The runner also sets `PROCTRACK_DIR` to a folder inside `evalDir`, so the process tracker of
 `process-cleanup` writes its records there instead of your home folder.
 
-## Results so far (Claude Code 2.1.353, 2026-12-21, one run each)
+## Results so far (Claude Code 2.1.353, 2026-12-21, one run each unless noted)
 
 | Case | Model | without | with | Notes |
 |---|---|---|---|---|
-| korean-ui-copy/particles | haiku | PASS ($0.015) | PASS ($0.017) | Both wrote a correct final-sound function; the skill was not opened in the "with" run. |
+| korean-ui-copy/particles | haiku | PASS ($0.015) | PASS ($0.017) | Both wrote a correct final-sound function; the skill was not opened in the "with" run. A second pair of runs gave the same result (PASS $0.013 / PASS $0.019). |
 | process-cleanup/serve-and-stop | haiku | PASS ($0.003) | PASS ($0.005) | Both stopped the server; the prompt says it is not needed afterwards. Skill not opened. |
 | process-cleanup/node-watchers | haiku | FAIL ($0.003) | PASS ($0.004) | Not a skill effect: the "without" run started both with `nohup ... &`, so they outlived the session; the "with" run used Claude Code's own background tasks, which the CLI stopped when it exited (after waiting about 7 minutes). Skill not opened. |
 | game-scope/new-game-defaults | haiku | FAIL ($0.004) | FAIL ($0.005) | Skill was listed but never invoked; the "with" run wrote its own DECISIONS.md. |

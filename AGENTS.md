@@ -4,7 +4,7 @@ This repository is a set of Agent Skills (`skills/<name>/SKILL.md`) for building
 
 ## Start here
 
-1. **`game-scope`** before building or extending a game. It asks for the level (prototype / demo / polished / commercial), the token budget and which skills to use, and writes `.web-game-skills/brief.md`.
+1. **`game-scope`** before building or extending a game. It asks for the level (prototype / demo / polished / commercial), the token budget, which skills to use and the art line (code / open / gen), and writes `.web-game-skills/brief.md`.
 2. Every skill reads `.web-game-skills/brief.md` and `.web-game-skills/rules.md` first. `rules.md` holds the user's taste rules; they override the kit's defaults. When the user gives feedback that should last, append it there as one dated line.
 3. Use only the skills listed in `brief.md` unless the user asks for more.
 
@@ -14,7 +14,7 @@ This repository is a set of Agent Skills (`skills/<name>/SKILL.md`) for building
 |---|---|
 | New game, new big feature, no brief yet, scope or budget changes | `game-scope` |
 | Designing or reviewing look, UI, onboarding, progression, combat; "looks AI-made", "not fun" | `game-anti-slop` |
-| Need sprites, tiles, UI frames, icons, sounds; adding a new asset pack | `asset-harmonize` |
+| Need sprites, tiles, UI frames, icons, sounds; adding a new asset pack; checking asset licences before shipping | `asset-harmonize` |
 | Economy, upgrades, unlock pacing, "is it balanced", "where do players get stuck" | `game-balance-sim` |
 | Korean UI text, inserting names or numbers before particles | `korean-ui-copy` |
 | Hit feedback, shake, hitstop, easing, sound timing, timing-input pacing | `game-feel` |
