@@ -1,8 +1,8 @@
 {
   "hooks": {
-    "SessionStart": [ { "hooks": [ { "type": "command", "name": "proctrack-start", "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook start", "timeout": 10000 } ] } ],
-    "BeforeTool":   [ { "matcher": "run_shell_command", "hooks": [ { "type": "command", "name": "proctrack-pre", "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook pre", "timeout": 5000 } ] } ],
-    "AfterTool":    [ { "matcher": "run_shell_command", "hooks": [ { "type": "command", "name": "proctrack-post", "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook post", "timeout": 5000 } ] } ],
-    "SessionEnd":   [ { "hooks": [ { "type": "command", "name": "proctrack-end", "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook end", "timeout": 10000 } ] } ]
+    "SessionStart": [ { "hooks": [ { "type": "command", "name": "proctrack-start", "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook start", "timeout": 10000 } ] } ],
+    "BeforeTool":   [ { "matcher": "run_shell_command", "hooks": [ { "type": "command", "name": "proctrack-pre", "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook pre", "timeout": 5000 } ] } ],
+    "AfterTool":    [ { "matcher": "run_shell_command", "hooks": [ { "type": "command", "name": "proctrack-post", "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook post", "timeout": 5000 } ] } ],
+    "SessionEnd":   [ { "hooks": [ { "type": "command", "name": "proctrack-end", "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook end", "timeout": 10000 } ] } ]
   }
 }

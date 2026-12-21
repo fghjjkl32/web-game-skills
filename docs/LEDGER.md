@@ -1,65 +1,42 @@
 # Ledger
 
-Working log so an interrupted session can resume. Newest decisions at the bottom of each section.
+Project log so interrupted work can resume. Requirements and decisions are the source of truth for v0.1.0.
 
 ## Requirements (fixed)
-- 7 components: web-game-playtest, game-anti-slop, asset-harmonize, game-balance-sim, korean-ui-copy, game-store-kit, process-cleanup (hook/tracker).
+- 13 skills: game-scope, web-game-playtest, game-anti-slop, asset-harmonize, game-balance-sim, korean-ui-copy, game-store-kit, game-feel, save-migration, game-performance, p2p-multiplayer, web-game-deploy, process-cleanup (skill + hook).
 - Agent-agnostic: open Agent Skills format (`skills/<name>/SKILL.md`, frontmatter `name` + `description` only). No agent-specific tool names in skill bodies; per-agent notes only where a capability differs.
-- Scripts: plain Node (>=18, zero deps), POSIX shell, or Python. Runnable from any terminal.
-- Claude Code plugin manifests in `.claude-plugin/` are one install path; README documents others.
-- Repo name: `web-game-skills` (local folder development/projects/web-game-skills). Name appears only in manifests + READMEs. Remote: PRIVATE fghjjkl32/web-game-skills (never public). Plugin names must not start with `claude-`.
-- READMEs: README.md (ko, primary), README.en.md, README.ja.md, README.zh-CN.md, README.es.md, language switcher on top. Each explains Why (symptom -> what the skill does), What (per skill: role, trigger, outputs), How (progressive skill loading, flow diagram, CDP/rAF/PID mechanisms), supported agents + install, example prompts, structure, requirements, license, contributing. Korean via fluent-korean-docs rules. Natural per language, no claims beyond the code.
+- Scripts: plain Node (22+, zero deps), POSIX shell, or Python 3 (Pillow where noted). Runnable from any terminal.
+- Claude Code plugin manifests in `.claude-plugin/` are one install path; READMEs document the others.
+- Repo name `web-game-skills`. Remote: PRIVATE `fghjjkl32/web-game-skills` (never public). Plugin names must not start with `claude-`.
+- READMEs in ko (primary), en, ja, zh-CN, es with a language switcher. Each covers why (symptom -> skill), what (role, trigger, outputs per skill), how (progressive loading, flow from game-scope, playtest driver, process tracking, art lines), agents and install, prompts, example game, layout, requirements, limitations, roadmap, acknowledgements, license. Written natively per language; Korean follows plain, complete-sentence style. No claims beyond the code.
 - Root AGENTS.md tells any agent which skill to use when.
-- No private data (company/product/people names, emails, home paths, URLs of private artifacts, ids).
-
-## Status
-- [x] research (see docs/research-notes.md)
-- [x] scripts: cdp-play.mjs (tested on a local game, screenshots checked), josa.js + 10 tests pass, balance.mjs + rocket-climb example runs, recolor.py/asset_sheet.py/kenney_fetch.sh tested, proctrack.sh + test ALL PASS, fit.py + clip.sh tested
-- [ ] SKILL.md x7, AGENTS.md, README.md (ko), README.en.md, LICENSE, manifests
-- [ ] verification: josa tests, sim example, cleanup test, cdp-play on a real local game, plugin validate
-- [ ] review pass, privacy grep, commits
-- [ ] rename + remote creation + push (blocked on final name)
+- No private data (company, product or people names, emails, home paths, private URLs, ids). Personal terms live in a file outside the repo (`PRIVACY_TERMS_FILE`).
 
 ## Decisions
-- Recolor script: Python Pillow (widely installed, `pip install pillow`).
-- Hook name: `process-cleanup` (was cleanup-after-claude).
+- `game-scope` asks level, budget, skills and art line once and writes `.web-game-skills/brief.md`; `.web-game-skills/rules.md` holds dated taste rules that override kit defaults.
+- Art lines `code` / `open` / `gen` (idea from HKUDS/Game-Anything, MIT): `asset-lines.mjs` detects availability, `assets/manifest.json` records source, licence and sha256, `asset-check.mjs` rejects NC/ND/unknown licences and writes `THIRD_PARTY_NOTICES.md` for attribution licences. `gen` uses one frozen spec + one approved anchor; paid calls need `--yes`.
+- README honesty: no claim that games get better or more fun; only prevention of the listed failure modes, backed by tests and evals. Limitations section required. Roadmap: blind A/B quality test (with vs without the kit, puzzle/action/progression), run separately after v1.
+- Evals compare with/without skills through agent CLIs; CI runs only `evals/selftest.mjs`, never an agent.
+- Recolor script uses Python Pillow. Hook/skill name `process-cleanup`.
 
-## Scope additions (v1)
-A. `game-scope` entry skill (done: skills/game-scope/SKILL.md) — level, budget, skills selection, brief.md; all skills read brief.md + rules.md first (done).
-B. `.web-game-skills/rules.md` per-project taste rules (documented in game-scope; README to explain).
-C. `examples/` small original demo game with CC0 pack + CREDITS.md; real screenshots/GIF for READMEs into docs/images/.
-D. CI: script tests, SKILL.md frontmatter validation, privacy grep, markdown link check (scripts in tools/, workflow in .github/workflows/ci.yml; run locally).
-E. `evals/`: prompts + assertions per key skill, runner comparing with/without skill for claude -p / codex exec / gemini -p; run Claude Code variant on 1-2 evals.
-F. 5 more skills: save-migration, web-game-deploy, game-feel, p2p-multiplayer, game-performance.
-G. CHANGELOG.md, CONTRIBUTING.md (ko/en), issue templates, tag v0.1.0 after all passes.
-READMEs x5 languages last (after C for images), include game-scope as step 1, all 12 skills + process-cleanup.
+## Status (2026-12-21)
+- [x] 13 skills with scripts and tests; AGENTS.md, CHANGELOG, CONTRIBUTING (ko/en)
+- [x] asset lines + manifest + asset-check; game-scope art-line question
+- [x] example game Timber Camp with CREDITS.md and assets/manifest.json (asset-check ok); README images in docs/images
+- [x] tools/ checks, CI workflow, issue templates
+- [x] evals with runner; first Claude Code results in evals/README.md
+- [x] READMEs x5
+- [x] independent review pass and fixes
+- [ ] private remote created, main pushed, tag v0.1.0 pushed
 
-## Plan / owners
-- [x] base 7 components + game-scope + manifests (orchestrator)
-- [ ] F five skills (subagent "skills5")
-- [ ] C example game + images (subagent "example")
-- [ ] D CI + E evals (subagent "ci-evals")
-- [ ] AGENTS.md, CHANGELOG, CONTRIBUTING, issue templates (orchestrator)
-- [ ] READMEs x5 (subagent "readme", after C/F)
-- [ ] review (opus reviewer) + fixes, privacy grep
-- [ ] remote create + push + tag v0.1.0
+## Verification log
+- Checks: `bash tools/run-tests.sh`, `node tools/validate-skills.mjs`, `node tools/check-links.mjs`, `PRIVACY_TERMS_FILE=<outside repo> bash tools/privacy-check.sh` all pass at the release commit.
+- Timber Camp playtest with real input (`--raf`, ko, DPR 2): title to cabin, 0 console errors, screenshots reviewed; server stopped with `cleanup.sh`, no headless Chrome left.
+- `evals/selftest.mjs` failed once inside run-tests during review fixes (output not captured); 5 standalone runs and 3 full run-tests runs afterwards passed. Watch for a flaky case.
+- Eval runs (Claude Code, haiku/sonnet): see evals/README.md. Small N; not a quality benchmark.
 
-Note on skill TDD: baseline failures come from real recorded feedback on past agent-built games (not re-run as pressure scenarios); evals (E) provide with/without comparisons for key skills.
-
-## README honesty constraints (user decision)
-- Do not claim the kit makes games better/more fun. Claim only prevention of listed failure modes, backed by tests/evals.
-- Include "한계/Limitations": no fun or design taste created; rules come from one maker's feedback (customize via rules.md); agents can skip instructions; skills cost tokens (scale via game-scope).
-- Roadmap: blind A/B quality experiment (with vs without kit) after v1, done separately.
-
-## Asset lines (user request)
-- code / open / gen lines per project (brief.md `art_line`, assets/manifest.json), asset-lines.mjs detection, asset-check.mjs provenance (sha256, licence, line), THIRD_PARTY_NOTICES for CC-BY/OFL, gen adapters, curated open-sources.md. Owner: subagent "assets". README acknowledgement: inspired by HKUDS/Game-Anything (MIT).
-- After example agent finishes: add assets/manifest.json to the example game and run asset-check (orchestrator).
-- Experiment games (puzzle/action/growth) for blind A/B: NOT in this repo task; coordinator handles after v1.
-
-## Finisher log (2026-12-21, after the first orchestrator stopped)
-- Done: assets committed by its agent (f0421ee, 51d9846). Committed tools/ + CI (07bf848), evals (8e90f2f), issue templates (63cd4b5). Fixed: .omc/ ignored, fake key in asset-lines test tripped the token check, eval --dry-run leaked temp dirs.
-- Checks at 07bf848: run-tests 106 passed, validate-skills 13 skills 0 errors, check-links 0 broken, privacy-check ok with the terms file.
-- Example finished by its agent (f8e6a1d). Added assets/manifest.json (64 entries, line open), asset-check ok. Playtest re-run by finisher: ko, DPR 2, --raf, title to cabin, 0 console errors, screenshots opened; server stopped with cleanup.sh, no Chrome left.
-- Eval re-run: korean-ui-copy/particles haiku with/without both PASS (recorded in evals/README.md).
-- README.md (ko) and README.en.md written; ja/zh-CN/es delegated to one opus writer.
-- Next: opus review of the whole repo, fixes, rerun checks, remote + push + tag v0.1.0.
+## Open after v0.1.0
+- Blind A/B quality experiment (separate task).
+- Timber Camp: hit marks over a tree are not explained in game; input-prompt icons have no dark outline unlike the other packs; no sound; the "priciest" sim strategy stalls 9 runs after the gate (target 8 or fewer).
+- `gen` adapters tested with fake responses only, not against the real paid APIs.
+- Codex CLI and Gemini CLI eval commands are taken from their docs and source; not run yet.

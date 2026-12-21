@@ -81,6 +81,7 @@ session="${session:-${PROCTRACK_SESSION:-manual}}"
 
 case "$cmd" in
   run)
+    case "${1:-}" in -h|--help) echo "usage: track.sh [--session S] -- <command...>"; exit 0 ;; esac
     [ $# -gt 0 ] || die "usage: proctrack.sh run [--session S] -- <command...>"
     log="$DIR/$(date +%Y%m%d-%H%M%S)-$$.log"
     nohup "$@" > "$log" 2>&1 < /dev/null &

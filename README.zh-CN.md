@@ -10,14 +10,14 @@
 
 ## 为什么需要它
 
-让智能体“做个游戏”，常常能得到一个跑得起来、但人一看就觉得不对劲的东西。本仓库的每条规则，都来自有人在真实的智能体作品里指出的问题。
+让智能体“做个游戏”，常常能得到一个跑得起来、但人一看就觉得不对劲的东西。本仓库的每条规则，都源自有人在智能体实际做出的游戏里指出的问题。
 
 | 现象 | 原因 | 本工具包的做法 |
 |---|---|---|
 | “测试全部通过”，开始按钮却没反应 | 单元测试和机器人只读内部状态。在无头标签页里，`requestAnimationFrame` 可能卡住，画布渲染成一片黑 | `web-game-playtest` 用真实的鼠标和键盘输入玩游戏，每一步都截图。没有真正玩过的智能体，报告开头必须写“Not actually playtested” |
 | emoji 图标、圆角 CSS 方框、用画布图形拼出来的角色，让玩家觉得“一看就是 AI 做的” | 智能体总是挑最快能画出来的东西 | `game-anti-slop` 检查清单直接禁止这些做法；`asset-harmonize` 寻找开放许可的素材包，并检查各个素材包之间风格是否一致 |
 | 混进了来源不明的美术，或者漏了署名 | 把写着“免费”的页面当成了许可证 | 每个素材的来源、许可证和 sha256 都记录在 `assets/manifest.json` 中；`asset-check.mjs` 拒绝 NC、ND 和来源不明的许可证，并把 CC-BY 等署名信息汇总到 `THIRD_PARTY_NOTICES.md` |
-| 要把同一局反复刷两个小时，才能解锁新内容 | 纸面上算出来的数值平衡，通常在某个环节差了一倍 | `game-balance-sim` 几秒内就能针对多种玩家类型，算出到达各个里程碑的时间和卡关点 |
+| 要把同一局反复刷两个小时，才能解锁新内容 | 手工设定的成本，很少有人拿实际游玩时间去验证 | `game-balance-sim` 几秒内就能针对多种玩家类型，算出到达各个里程碑的时间和卡关点 |
 | 韩语界面出现“삽가”“물으로”这类助词错误 | 助词直接硬编码在变量后面 | `korean-ui-copy` 中的 `josa.js` 会根据末字收音（韩语音节末尾的辅音）、ㄹ 规则、数字和缩写来选择助词 |
 | 智能体做完活之后，开发服务器和无头 Chrome 还在后台烧好几个小时 CPU | 忘了后台进程；而 `pkill node` 会把用户自己的进程一起杀掉 | `process-cleanup` 只记录智能体启动的 PID，也只停止这些进程 |
 | 一更新，存档就没了 | 加载失败的旧存档被直接覆盖，或者 `localStorage.clear()` 把同源下其他游戏的数据也清空了 | `save-migration` 提供带版本号、迁移和备份的存档存储 |
@@ -51,9 +51,9 @@
 
 ```
 skills/web-game-playtest/
-  SKILL.md          ← read when the task matches (75 lines)
-  references/       ← read only when the body points there
-  scripts/          ← run, not read (cdp-play.mjs)
+  SKILL.md          ← 任务与描述匹配时读取（75 行）
+  references/       ← 正文提到时才读取
+  scripts/          ← 直接运行，不读取（cdp-play.mjs）
 ```
 
 ### 流程
@@ -85,7 +85,7 @@ flowchart TD
 - 鼠标输入通过 CDP 的 `Input` 事件发送。如果有看不见的图层盖住了开始按钮，点击会像真实玩家一样被挡住；用 `element.click()` 永远发现不了这个问题。
 - 按键在页面内以 `KeyboardEvent` 派发，因为 CDP 按键事件在无头模式下可能让帧卡住。
 - 加上 `--raf` 后，`requestAnimationFrame` 会变成一个队列，由 `{"frames": n}` 精确地按 1/60 秒推进，`performance.now()` 也同步推进。在慢机器上，同样的步骤也能得到同样的结果。
-- 退出时一定会关闭 Chrome，包括出错和按 Ctrl-C 的情况。`localStorage` 只能按指定的键名前缀备份和清除；不带前缀的删除会被拒绝。
+- 退出时一定会关闭 Chrome，包括出错和按 Ctrl-C 的情况。`{"storage": "backup"}` 把 `localStorage` 的全部键保存到文件；`{"storage": "remove"}` 只删除指定前缀的键，不带前缀会被拒绝。
 
 ### 进程追踪
 
@@ -136,16 +136,16 @@ flowchart TD
 **npx skills**（[vercel-labs/skills](https://github.com/vercel-labs/skills)，需要 Node 22.20 或更高版本）
 
 ```bash
-npx skills add fghjjkl32/web-game-skills            # into the current project
-npx skills add fghjjkl32/web-game-skills -g         # for your user account
-npx skills add fghjjkl32/web-game-skills -a <agent> # for one agent only
+npx skills add fghjjkl32/web-game-skills            # 安装到当前项目
+npx skills add fghjjkl32/web-game-skills -g         # 安装到用户目录
+npx skills add fghjjkl32/web-game-skills -a <agent> # 只装给某个智能体
 ```
 
 **手动复制**
 
 ```bash
 git clone https://github.com/fghjjkl32/web-game-skills.git
-mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # pick the path from the table
+mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # 路径从上表中选
 ```
 
 如果智能体不支持钩子，请把 [process-cleanup 的两行说明](skills/process-cleanup/SKILL.md#automatic-mode-with-hooks)加到项目的 `AGENTS.md` 中。
@@ -177,15 +177,16 @@ mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # pi
 - 美术来自 Kenney 的 CC0 素材包（Tiny Town、Tiny Dungeon、Input Prompts Pixel）。每个文件都列在 `assets/manifest.json` 中，并能通过 `asset-check.mjs` 检查。
 - 教程采用引导标记（coachmark）：游戏暂停，屏幕变暗，出现一张卡片，然后只照亮目标，并且只允许执行需要的操作。
 - 所有经济公式都在 `src/economy.js` 里，游戏本体和 `sim.mjs` 都导入它。
-- `playtest/steps.json` 按新玩家的顺序把游戏玩一遍。
+- `playtest/steps.json` 按新玩家的顺序把游戏玩一遍；最后几步通过 `?dev` 直接加木头，省掉重复劳动。
 
 ```bash
 cd examples/timber-camp
-python3 -m http.server 5417 --bind 127.0.0.1    # a port no other game uses
+bash ../../skills/process-cleanup/scripts/track.sh -- python3 -m http.server 5417 --bind 127.0.0.1   # 用一个不和其他游戏冲突的端口，并记录下来以便清理
 node ../../skills/web-game-playtest/scripts/cdp-play.mjs \
   --url "http://127.0.0.1:5417/?dev&lang=en" --steps playtest/steps.json --out playtest-out/ --raf
-node sim.mjs                                    # balance table
+node sim.mjs                                    # 数值表
 node ../../skills/asset-harmonize/scripts/asset-check.mjs
+bash ../../skills/process-cleanup/scripts/cleanup.sh   # 只停止上面启动的服务器
 ```
 
 | 教程卡片 | 工作台 |
@@ -195,14 +196,14 @@ node ../../skills/asset-harmonize/scripts/asset-check.mjs
 ## 仓库结构
 
 ```
-skills/<name>/          13 skills: SKILL.md, references/, scripts/, tests/
-hooks/hooks.json        process-cleanup hook for the Claude Code plugin
-.claude-plugin/         Claude Code plugin and marketplace manifests
-AGENTS.md               tells agents which skill to use when
-examples/timber-camp/   example game
-evals/                  with/without-skill eval cases and their runner
-tools/                  tests, skill format check, link check, privacy check
-docs/                   research notes, work log, README images
+skills/<name>/          13 个技能（SKILL.md、references/、scripts/、tests/）
+hooks/hooks.json        Claude Code 插件用的 process-cleanup 钩子
+.claude-plugin/         Claude Code 插件与插件市场清单
+AGENTS.md               告诉智能体什么场景用哪个技能
+examples/timber-camp/   示例游戏
+evals/                  对比有无技能的评测用例及运行脚本
+tools/                  测试、技能格式检查、链接检查、隐私检查
+docs/                   调研记录、工作日志、README 图片
 ```
 
 ## 环境要求
@@ -220,7 +221,6 @@ bash tools/run-tests.sh
 node tools/validate-skills.mjs
 node tools/check-links.mjs
 bash tools/privacy-check.sh
-node evals/selftest.mjs
 ```
 
 ## 局限

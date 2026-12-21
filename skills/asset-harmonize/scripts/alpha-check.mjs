@@ -90,8 +90,9 @@ export function checkAlpha(buf, minTransparent = 0.05) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values: o, positionals } = parseArgs({
     allowPositionals: true,
-    options: { 'min-transparent': { type: 'string', default: '0.05' }, json: { type: 'boolean', default: false } },
+    options: { 'min-transparent': { type: 'string', default: '0.05' }, json: { type: 'boolean', default: false }, help: { type: 'boolean', short: 'h' } },
   });
+  if (o.help) { const { readFileSync: rf } = await import('node:fs'); console.log(rf(new URL(import.meta.url), 'utf8').split('\n').slice(1).filter((l, i, a) => a.slice(0, i + 1).every((x) => x.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
   if (!positionals.length) { console.error('usage: node alpha-check.mjs <file.png>... [--min-transparent 0.05] [--json]'); process.exit(1); }
   let bad = 0;
   const results = {};

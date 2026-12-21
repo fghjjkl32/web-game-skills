@@ -1,9 +1,9 @@
 {
   "version": 1,
   "hooks": {
-    "sessionStart":          [ { "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook start" } ],
-    "beforeShellExecution":  [ { "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook pre" } ],
-    "afterShellExecution":   [ { "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook post" } ],
-    "sessionEnd":            [ { "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook end" } ]
+    "sessionStart":          [ { "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook start" } ],
+    "beforeShellExecution":  [ { "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook pre" } ],
+    "afterShellExecution":   [ { "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook post" } ],
+    "sessionEnd":            [ { "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook end" } ]
   }
 }

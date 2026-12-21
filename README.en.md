@@ -17,7 +17,7 @@ Ask an agent to "make a game" and you often get something that runs but feels of
 | "All tests pass", yet the Start button does nothing | Unit tests and bots read internal state. In headless tabs `requestAnimationFrame` can stall and the canvas renders black | `web-game-playtest` plays the game with real mouse and key input and takes a screenshot at every step. An agent that did not play the game must open its report with "Not actually playtested" |
 | Emoji icons, rounded CSS boxes and characters drawn with canvas shapes make players say it "looks AI-made" | Agents reach for whatever is fastest to draw | The `game-anti-slop` checklist rules these out, and `asset-harmonize` finds openly licensed packs and checks that they match each other |
 | Art with an unknown licence slips in, or credits go missing | A page that says "free" is mistaken for a licence | Every asset gets its source, licence and sha256 in `assets/manifest.json`; `asset-check.mjs` rejects NC, ND and unknown licences and collects CC-BY and similar notices into `THIRD_PARTY_NOTICES.md` |
-| Two hours of grinding the same run before anything new unlocks | Balance worked out on paper is usually off by a factor of two somewhere | `game-balance-sim` computes time-to-milestone and stalls for several player types in seconds |
+| Two hours of grinding the same run before anything new unlocks | Costs set by hand are rarely checked against real play time | `game-balance-sim` computes time-to-milestone and stalls for several player types in seconds |
 | Korean UI shows "삽가" or "물으로" | A particle is hard-coded after a variable | `josa.js` in `korean-ui-copy` picks the particle from the final consonant, the ㄹ rule, numbers and acronyms |
 | Dev servers and headless Chrome keep burning CPU for hours after the agent is done | Background processes are forgotten, and `pkill node` takes the user's own processes with them | `process-cleanup` records only the PIDs the agent started and stops only those |
 | Saves vanish after an update | An old save that fails to load is overwritten, or `localStorage.clear()` wipes other games on the same origin | `save-migration` provides a versioned store with migrations and backups |
@@ -85,7 +85,7 @@ The level and budget in `brief.md` set how hard each skill works. A prototype sk
 - Mouse input goes through CDP `Input` events. If an invisible layer covers the Start button, the click is blocked just as it would be for a player, which `element.click()` never shows.
 - Keys are dispatched inside the page as `KeyboardEvent`s, because CDP key events can stall frames in headless mode.
 - With `--raf`, `requestAnimationFrame` becomes a queue that `{"frames": n}` advances by exactly 1/60 s, with `performance.now()` kept in step. The same steps give the same result on a slow machine.
-- Chrome is always killed on exit, including on errors and Ctrl-C. `localStorage` can be backed up and cleared only for a given key prefix; a remove without a prefix is refused.
+- Chrome is always killed on exit, including on errors and Ctrl-C. `{"storage": "backup"}` saves every `localStorage` key to a file; `{"storage": "remove"}` deletes only keys with a given prefix and is refused without one.
 
 ### Process tracking
 
@@ -177,15 +177,16 @@ Check the source and licence of every asset, and put anything that needs credit 
 - The art comes from Kenney's CC0 packs (Tiny Town, Tiny Dungeon, Input Prompts Pixel). Every file is listed in `assets/manifest.json` and passes `asset-check.mjs`.
 - The tutorial uses coachmarks: the game pauses, the screen dims, one card appears, then only the target is lit and only the needed action is allowed.
 - All economy formulas live in `src/economy.js`, which both the game and `sim.mjs` import.
-- `playtest/steps.json` plays the game in the order a new player would.
+- `playtest/steps.json` plays the game in the order a new player would; the last steps add logs through `?dev` to skip the grind.
 
 ```bash
 cd examples/timber-camp
-python3 -m http.server 5417 --bind 127.0.0.1    # a port no other game uses
+bash ../../skills/process-cleanup/scripts/track.sh -- python3 -m http.server 5417 --bind 127.0.0.1   # a port no other game uses, recorded for cleanup
 node ../../skills/web-game-playtest/scripts/cdp-play.mjs \
   --url "http://127.0.0.1:5417/?dev&lang=en" --steps playtest/steps.json --out playtest-out/ --raf
 node sim.mjs                                    # balance table
 node ../../skills/asset-harmonize/scripts/asset-check.mjs
+bash ../../skills/process-cleanup/scripts/cleanup.sh   # stop only the server started above
 ```
 
 | Tutorial card | Workbench |
@@ -202,7 +203,7 @@ AGENTS.md               tells agents which skill to use when
 examples/timber-camp/   example game
 evals/                  with/without-skill eval cases and their runner
 tools/                  tests, skill format check, link check, privacy check
-docs/                   research notes, work log, README images
+docs/                   research notes, project log, README images
 ```
 
 ## Requirements
@@ -220,7 +221,6 @@ bash tools/run-tests.sh
 node tools/validate-skills.mjs
 node tools/check-links.mjs
 bash tools/privacy-check.sh
-node evals/selftest.mjs
 ```
 
 ## Limitations

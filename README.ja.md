@@ -17,7 +17,7 @@
 | 「テストはすべて通過」なのに、スタートボタンを押しても何も起きない | ユニットテストやボットは内部状態しか見ていない。ヘッドレスのタブでは `requestAnimationFrame` が止まることがあり、キャンバスが真っ黒に描画される | `web-game-playtest` が本物のマウス・キー入力でゲームを操作し、ステップごとにスクリーンショットを撮ります。実際にプレイしていないエージェントは、報告の冒頭に「Not actually playtested」と書かなければなりません |
 | 絵文字アイコン、角丸の CSS ボックス、キャンバスの図形で描いたキャラクターのせいで「AI が作ったっぽい」と言われる | エージェントは一番手早く描けるものを選びがち | `game-anti-slop` のチェックリストでこれらを禁止し、`asset-harmonize` がオープンライセンスのアセットパックを探して、パック同士のテイストが合っているかを確認します |
 | ライセンス不明の絵が紛れ込む、またはクレジット表記が抜ける | 「無料」と書かれたページをライセンスと取り違える | すべてのアセットについて出所・ライセンス・sha256 を `assets/manifest.json` に記録します。`asset-check.mjs` は NC・ND・不明なライセンスを拒否し、CC-BY などの表記を `THIRD_PARTY_NOTICES.md` にまとめます |
-| 新しいものが解放されるまで、同じ周回を 2 時間繰り返す羽目になる | 机上で計算したバランスは、どこかで 2 倍ほどずれているのが普通 | `game-balance-sim` が複数のプレイヤータイプについて、マイルストーン到達時間と詰まる箇所を数秒で計算します |
+| 新しいものが解放されるまで、同じ周回を 2 時間繰り返す羽目になる | 手で決めたコストを、実際のプレイ時間で確かめることはほとんどない | `game-balance-sim` が複数のプレイヤータイプについて、マイルストーン到達時間と詰まる箇所を数秒で計算します |
 | 韓国語 UI に「삽가」「물으로」のような誤った助詞が出る | 変数の後ろに助詞を固定で書いている | `korean-ui-copy` の `josa.js` が、最後の文字のパッチム（終声）、ㄹ の規則、数字や略語まで考慮して助詞を選びます |
 | エージェントの作業が終わった後も、開発サーバーやヘッドレス Chrome が何時間も CPU を使い続ける | バックグラウンドプロセスの存在を忘れる。しかも `pkill node` ではユーザー自身のプロセスまで巻き込まれる | `process-cleanup` はエージェントが起動した PID だけを記録し、それだけを停止します |
 | アップデートしたらセーブデータが消えた | 読み込みに失敗した古いセーブを上書きしたり、`localStorage.clear()` で同じオリジンの別ゲームまで消したりする | `save-migration` が、マイグレーションとバックアップ付きのバージョン管理されたストアを提供します |
@@ -51,9 +51,9 @@ Agent Skills では、エージェントは起動時に各スキルの `name` �
 
 ```
 skills/web-game-playtest/
-  SKILL.md          ← read when the task matches (75 lines)
-  references/       ← read only when the body points there
-  scripts/          ← run, not read (cdp-play.mjs)
+  SKILL.md          ← タスクが説明と合ったときに読みます（75 行）
+  references/       ← 本文が参照したときだけ読みます
+  scripts/          ← 読まずに実行します（cdp-play.mjs）
 ```
 
 ### 流れ
@@ -85,7 +85,7 @@ flowchart TD
 - マウス入力は CDP の `Input` イベントで送ります。スタートボタンを見えないレイヤーが覆っていれば、プレイヤーのときと同じようにクリックが遮られます。`element.click()` ではこの問題は見つかりません。
 - キー入力はページ内で `KeyboardEvent` として発行します。CDP のキーイベントだと、ヘッドレスモードでフレームが止まることがあるためです。
 - `--raf` を付けると `requestAnimationFrame` がキューになり、`{"frames": n}` で正確に 1/60 秒ずつ進みます。`performance.now()` も同じだけ進むので、遅いマシンでも同じステップから同じ結果が得られます。
-- Chrome は終了時に必ず停止します。エラーや Ctrl-C で終わった場合も同じです。`localStorage` のバックアップと削除は指定したキーのプレフィックスに限って行い、プレフィックスなしの削除は拒否します。
+- Chrome は終了時に必ず停止します。エラーや Ctrl-C で終わった場合も同じです。`{"storage": "backup"}` は `localStorage` の全キーをファイルに保存します。`{"storage": "remove"}` は指定したプレフィックスのキーだけを削除し、プレフィックスがなければ拒否します。
 
 ### プロセスの追跡
 
@@ -136,16 +136,16 @@ flowchart TD
 **npx skills**（[vercel-labs/skills](https://github.com/vercel-labs/skills)、Node 22.20 以上）
 
 ```bash
-npx skills add fghjjkl32/web-game-skills            # into the current project
-npx skills add fghjjkl32/web-game-skills -g         # for your user account
-npx skills add fghjjkl32/web-game-skills -a <agent> # for one agent only
+npx skills add fghjjkl32/web-game-skills            # 現在のプロジェクトに入れる
+npx skills add fghjjkl32/web-game-skills -g         # ユーザー全体に入れる
+npx skills add fghjjkl32/web-game-skills -a <agent> # 特定のエージェントだけ
 ```
 
 **手動でコピー**
 
 ```bash
 git clone https://github.com/fghjjkl32/web-game-skills.git
-mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # pick the path from the table
+mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # パスは上の表から選びます
 ```
 
 フックのないエージェントでは、プロジェクトの `AGENTS.md` に [process-cleanup の 2 行](skills/process-cleanup/SKILL.md#automatic-mode-with-hooks) を追加してください。
@@ -177,15 +177,16 @@ mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # pi
 - 絵は Kenney の CC0 パック（Tiny Town、Tiny Dungeon、Input Prompts Pixel）を使っています。すべてのファイルが `assets/manifest.json` に載っていて、`asset-check.mjs` を通過します。
 - チュートリアルはコーチマーク方式です。ゲームが一時停止して画面が暗くなり、カードが 1 枚表示されたあと、対象だけが照らされ、必要な操作だけを受け付けます。
 - 経済まわりの式はすべて `src/economy.js` にあり、ゲーム本体と `sim.mjs` の両方がこれを読み込みます。
-- `playtest/steps.json` は、初めて遊ぶプレイヤーと同じ順序でゲームを進めます。
+- `playtest/steps.json` は、初めて遊ぶプレイヤーと同じ順序でゲームを進めます。最後の数ステップは、繰り返し作業を省くために `?dev` で丸太を追加しています。
 
 ```bash
 cd examples/timber-camp
-python3 -m http.server 5417 --bind 127.0.0.1    # a port no other game uses
+bash ../../skills/process-cleanup/scripts/track.sh -- python3 -m http.server 5417 --bind 127.0.0.1   # ほかのゲームと重ならないポート。後で止められるよう記録します
 node ../../skills/web-game-playtest/scripts/cdp-play.mjs \
   --url "http://127.0.0.1:5417/?dev&lang=en" --steps playtest/steps.json --out playtest-out/ --raf
-node sim.mjs                                    # balance table
+node sim.mjs                                    # バランス表
 node ../../skills/asset-harmonize/scripts/asset-check.mjs
+bash ../../skills/process-cleanup/scripts/cleanup.sh   # 上で起動したサーバーだけを止めます
 ```
 
 | チュートリアルカード | 作業台 |
@@ -195,14 +196,14 @@ node ../../skills/asset-harmonize/scripts/asset-check.mjs
 ## リポジトリの構成
 
 ```
-skills/<name>/          13 skills: SKILL.md, references/, scripts/, tests/
-hooks/hooks.json        process-cleanup hook for the Claude Code plugin
-.claude-plugin/         Claude Code plugin and marketplace manifests
-AGENTS.md               tells agents which skill to use when
-examples/timber-camp/   example game
-evals/                  with/without-skill eval cases and their runner
-tools/                  tests, skill format check, link check, privacy check
-docs/                   research notes, work log, README images
+skills/<name>/          スキル 13 個（SKILL.md, references/, scripts/, tests/）
+hooks/hooks.json        Claude Code プラグイン用の process-cleanup フック
+.claude-plugin/         Claude Code のプラグインとマーケットプレイスのマニフェスト
+AGENTS.md               どの場面でどのスキルを使うかをエージェントに伝える案内
+examples/timber-camp/   サンプルゲーム
+evals/                  スキルの有無を比べる評価ケースと実行スクリプト
+tools/                  テスト、スキル形式・リンク・個人情報のチェック
+docs/                   調査メモ、作業ログ、README の画像
 ```
 
 ## 動作環境
@@ -220,7 +221,6 @@ bash tools/run-tests.sh
 node tools/validate-skills.mjs
 node tools/check-links.mjs
 bash tools/privacy-check.sh
-node evals/selftest.mjs
 ```
 
 ## 制限事項

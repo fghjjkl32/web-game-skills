@@ -13,6 +13,7 @@ import { adapters } from './gen/providers.mjs';
 
 const { values: o } = parseArgs({
   options: {
+    help: { type: 'boolean', short: 'h' },
     json: { type: 'boolean', default: false },
     'host-image-tool': { type: 'boolean', default: false },
     root: { type: 'string', default: '.' },
@@ -21,6 +22,7 @@ const { values: o } = parseArgs({
     timeout: { type: 'string', default: '3000' },
   },
 });
+if (o.help) { const { readFileSync: rf } = await import('node:fs'); console.log(rf(new URL(import.meta.url), 'utf8').split('\n').slice(1).filter((l, i, a) => a.slice(0, i + 1).every((x) => x.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 
 export const HOSTS = ['https://kenney.nl/', 'https://opengameart.org/'];
 // Known image-generation key variables. Only some have a bundled adapter in gen/.

@@ -15,6 +15,7 @@ import { readManifest, relPath, sha256File, writeManifest } from '../lib/manifes
 
 const { values: o } = parseArgs({
   options: {
+    help: { type: 'boolean', short: 'h' },
     provider: { type: 'string' },
     spec: { type: 'string' },
     prompt: { type: 'string' },
@@ -29,6 +30,7 @@ const { values: o } = parseArgs({
     'dry-run': { type: 'boolean', default: false },
   },
 });
+if (o.help) { const { readFileSync: rf } = await import('node:fs'); console.log(rf(new URL(import.meta.url), 'utf8').split('\n').slice(1).filter((l, i, a) => a.slice(0, i + 1).every((x) => x.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
 const fail = (msg) => { console.error(`gen: ${msg}`); process.exit(1); };
 
 const adapter = byName(o.provider);

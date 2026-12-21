@@ -1,8 +1,8 @@
 {
   "hooks": {
-    "SessionStart": [ { "hooks": [ { "type": "command", "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook start" } ] } ],
-    "PreToolUse":   [ { "hooks": [ { "type": "command", "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook pre" } ] } ],
-    "PostToolUse":  [ { "hooks": [ { "type": "command", "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook post" } ] } ],
-    "SessionEnd":   [ { "hooks": [ { "type": "command", "command": "bash <KIT>/skills/process-cleanup/scripts/proctrack.sh hook end" } ] } ]
+    "SessionStart": [ { "hooks": [ { "type": "command", "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook start" } ] } ],
+    "PreToolUse":   [ { "hooks": [ { "type": "command", "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook pre" } ] } ],
+    "PostToolUse":  [ { "hooks": [ { "type": "command", "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook post" } ] } ],
+    "SessionEnd":   [ { "hooks": [ { "type": "command", "command": "bash <SKILLS>/process-cleanup/scripts/proctrack.sh hook end" } ] } ]
   }
 }

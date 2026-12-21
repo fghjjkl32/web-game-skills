@@ -17,7 +17,7 @@ Si le pides a un agente que «haga un juego», muchas veces obtienes algo que fu
 | «Todas las pruebas pasan», pero el botón de inicio no hace nada | Las pruebas unitarias y los bots leen el estado interno. En pestañas headless, `requestAnimationFrame` puede detenerse y el canvas se renderiza en negro | `web-game-playtest` juega con entradas reales de ratón y teclado y toma una captura en cada paso. Si un agente no jugó de verdad, su informe debe empezar con «Not actually playtested» |
 | Los iconos con emoji, las cajas CSS redondeadas y los personajes dibujados con formas de canvas hacen que los jugadores digan que «parece hecho por una IA» | Los agentes eligen lo que sea más rápido de dibujar | La checklist de `game-anti-slop` prohíbe todo eso, y `asset-harmonize` busca paquetes con licencia abierta y comprueba que combinen entre sí |
 | Se cuelan gráficos con licencia desconocida o faltan créditos | Se confunde una página que dice «gratis» con una licencia | Cada recurso queda registrado con su origen, licencia y sha256 en `assets/manifest.json`; `asset-check.mjs` rechaza las licencias NC, ND y desconocidas, y reúne los avisos de CC-BY y similares en `THIRD_PARTY_NOTICES.md` |
-| Dos horas repitiendo la misma partida antes de desbloquear algo nuevo | El equilibrio calculado sobre el papel suele fallar por un factor de dos en algún punto | `game-balance-sim` calcula en segundos el tiempo hasta cada hito y los atascos para varios tipos de jugador |
+| Dos horas repitiendo la misma partida antes de desbloquear algo nuevo | Casi nadie comprueba los costes fijados a mano contra el tiempo real de juego | `game-balance-sim` calcula en segundos el tiempo hasta cada hito y los atascos para varios tipos de jugador |
 | La interfaz en coreano muestra «삽가» o «물으로» (partículas mal elegidas) | La partícula está fija en el código después de una variable | `josa.js`, de `korean-ui-copy`, elige la partícula según la consonante final de la palabra, la regla de la ㄹ, los números y las siglas |
 | Los servidores de desarrollo y Chrome headless siguen consumiendo CPU durante horas después de que el agente termina | Se olvidan los procesos en segundo plano, y `pkill node` se lleva por delante los procesos del propio usuario | `process-cleanup` registra solo los PID que inició el agente y detiene solo esos |
 | Las partidas guardadas desaparecen tras una actualización | Se sobrescribe una partida antigua que no se pudo cargar, o `localStorage.clear()` borra otros juegos del mismo origen | `save-migration` ofrece un almacenamiento versionado con migraciones y copias de seguridad |
@@ -51,9 +51,9 @@ Con Agent Skills, el agente lee al arrancar solo el `name` y la `description` de
 
 ```
 skills/web-game-playtest/
-  SKILL.md          ← read when the task matches (75 lines)
-  references/       ← read only when the body points there
-  scripts/          ← run, not read (cdp-play.mjs)
+  SKILL.md          ← se lee cuando la tarea encaja (75 líneas)
+  references/       ← se lee solo si el cuerpo lo indica
+  scripts/          ← se ejecuta, no se lee (cdp-play.mjs)
 ```
 
 ### Flujo
@@ -85,7 +85,7 @@ El nivel y el presupuesto de `brief.md` determinan cuánto se esfuerza cada skil
 - La entrada del ratón se envía mediante eventos `Input` de CDP. Si una capa invisible tapa el botón de inicio, el clic queda bloqueado igual que le pasaría a un jugador, algo que `element.click()` nunca deja ver.
 - Las teclas se despachan dentro de la página como `KeyboardEvent`, porque los eventos de teclado de CDP pueden detener los fotogramas en modo headless.
 - Con `--raf`, `requestAnimationFrame` se convierte en una cola que `{"frames": n}` hace avanzar exactamente 1/60 s cada vez, con `performance.now()` sincronizado. Los mismos pasos dan el mismo resultado aunque la máquina sea lenta.
-- Chrome siempre se cierra al salir, incluso si hay errores o se pulsa Ctrl-C. `localStorage` solo se puede respaldar y vaciar para un prefijo de clave concreto; un borrado sin prefijo se rechaza.
+- Chrome siempre se cierra al salir, incluso si hay errores o se pulsa Ctrl-C. `{"storage": "backup"}` guarda todas las claves de `localStorage` en un archivo; `{"storage": "remove"}` borra solo las claves con un prefijo dado y se rechaza si no lo indicas.
 
 ### Seguimiento de procesos
 
@@ -136,16 +136,16 @@ Por ahora el repositorio es privado. Los comandos siguientes funcionan cuando gi
 **npx skills** ([vercel-labs/skills](https://github.com/vercel-labs/skills), Node 22.20 o posterior)
 
 ```bash
-npx skills add fghjjkl32/web-game-skills            # into the current project
-npx skills add fghjjkl32/web-game-skills -g         # for your user account
-npx skills add fghjjkl32/web-game-skills -a <agent> # for one agent only
+npx skills add fghjjkl32/web-game-skills            # en el proyecto actual
+npx skills add fghjjkl32/web-game-skills -g         # para tu usuario
+npx skills add fghjjkl32/web-game-skills -a <agent> # solo para un agente
 ```
 
 **Copia manual**
 
 ```bash
 git clone https://github.com/fghjjkl32/web-game-skills.git
-mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # pick the path from the table
+mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # elige la ruta en la tabla
 ```
 
 Si tu agente no admite hooks, añade las [dos líneas de process-cleanup](skills/process-cleanup/SKILL.md#automatic-mode-with-hooks) al `AGENTS.md` de tu proyecto.
@@ -177,15 +177,16 @@ Revisa el origen y la licencia de todos los recursos, y pon en THIRD_PARTY_NOTIC
 - Los gráficos son de los paquetes CC0 de Kenney (Tiny Town, Tiny Dungeon, Input Prompts Pixel). Cada archivo figura en `assets/manifest.json` y pasa `asset-check.mjs`.
 - El tutorial usa coachmarks: el juego se pausa, la pantalla se oscurece y aparece una tarjeta; después solo se ilumina el objetivo y solo se permite la acción necesaria.
 - Todas las fórmulas de la economía están en `src/economy.js`, que importan tanto el juego como `sim.mjs`.
-- `playtest/steps.json` juega en el mismo orden que lo haría un jugador nuevo.
+- `playtest/steps.json` juega en el mismo orden que lo haría un jugador nuevo; los últimos pasos añaden troncos con `?dev` para saltarse la parte repetitiva.
 
 ```bash
 cd examples/timber-camp
-python3 -m http.server 5417 --bind 127.0.0.1    # a port no other game uses
+bash ../../skills/process-cleanup/scripts/track.sh -- python3 -m http.server 5417 --bind 127.0.0.1   # un puerto que no use otro juego, registrado para limpiarlo luego
 node ../../skills/web-game-playtest/scripts/cdp-play.mjs \
   --url "http://127.0.0.1:5417/?dev&lang=en" --steps playtest/steps.json --out playtest-out/ --raf
-node sim.mjs                                    # balance table
+node sim.mjs                                    # tabla de equilibrio
 node ../../skills/asset-harmonize/scripts/asset-check.mjs
+bash ../../skills/process-cleanup/scripts/cleanup.sh   # detiene solo el servidor iniciado arriba
 ```
 
 | Tarjeta del tutorial | Banco de trabajo |
@@ -196,13 +197,13 @@ node ../../skills/asset-harmonize/scripts/asset-check.mjs
 
 ```
 skills/<name>/          13 skills: SKILL.md, references/, scripts/, tests/
-hooks/hooks.json        process-cleanup hook for the Claude Code plugin
-.claude-plugin/         Claude Code plugin and marketplace manifests
-AGENTS.md               tells agents which skill to use when
-examples/timber-camp/   example game
-evals/                  with/without-skill eval cases and their runner
-tools/                  tests, skill format check, link check, privacy check
-docs/                   research notes, work log, README images
+hooks/hooks.json        hook de process-cleanup para el plugin de Claude Code
+.claude-plugin/         manifiestos del plugin y del marketplace de Claude Code
+AGENTS.md               indica a los agentes qué skill usar en cada caso
+examples/timber-camp/   juego de ejemplo
+evals/                  casos de evaluación con y sin skills, y su ejecutor
+tools/                  tests, validación de skills, enlaces y privacidad
+docs/                   notas de investigación, registro del proyecto, imágenes del README
 ```
 
 ## Requisitos
@@ -220,7 +221,6 @@ bash tools/run-tests.sh
 node tools/validate-skills.mjs
 node tools/check-links.mjs
 bash tools/privacy-check.sh
-node evals/selftest.mjs
 ```
 
 ## Limitaciones

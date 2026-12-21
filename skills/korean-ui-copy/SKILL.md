@@ -29,7 +29,7 @@ format('{item}을(를) 얻었습니다.', { item: '사과' });  // '사과를 �
 - Unknown characters keep the combined form `을(를)`, which is acceptable Korean UI.
 - Keep translation strings with combined markers (`{name}이(가)`) and run them through `format()` at render time.
 
-Tests: `node --test <skill-dir>/tests/` (Node 18+).
+Tests: `node --test <skill-dir>/tests/josa.test.js` (Node 22+).
 
 ## Voice
 

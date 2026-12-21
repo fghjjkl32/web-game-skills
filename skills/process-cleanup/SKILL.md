@@ -25,7 +25,7 @@ Start background work through `track.sh` instead of `cmd &`. Before ending a ses
 
 ## Guarantees
 
-- Only PIDs in the state file (`~/.local/state/proctrack/records.tsv`; override with `PROCTRACK_DIR`) are signalled, together with their own child processes.
+- Only PIDs in the state file (`~/.local/state/proctrack/records.tsv`, or `$XDG_STATE_HOME/proctrack/` when set; override with `PROCTRACK_DIR`) are signalled, together with their own child processes.
 - Each record stores the process start time; a PID reused by another program is skipped.
 - Automatic detection records a process only if it (a) matches `PROCTRACK_PATTERN` (dev servers, `--remote-debugging-port`, and similar), (b) appeared during the agent's shell command, and (c) descends from the agent process or was detached to PID 1. Processes the user starts in their own terminal are not recorded.
 - `--dry-run` never signals.
@@ -42,11 +42,11 @@ Start background work through `track.sh` instead of `cmd &`. Before ending a ses
 | Cursor | `.cursor/hooks.json` | [adapters/cursor-hooks.json](adapters/cursor-hooks.json) |
 | GitHub Copilot | `.github/hooks/proctrack.json` | [adapters/copilot-hooks.json](adapters/copilot-hooks.json) |
 
-Replace `<KIT>` in a template with the absolute path where the skills are installed. Hook formats change; compare with the agent's current hook docs before relying on them. Some agents do not wait for session-end hooks, so the `start` hook (cleanup after dead agents) is the safety net. For agents without hooks, add this to `AGENTS.md` or the agent's instruction file:
+Replace `<SKILLS>` in a template with the absolute path of the folder that contains the skill folders (for example `/path/to/project/.agents/skills`, or `<clone>/skills`). Hook formats change; compare with the agent's current hook docs before relying on them. Some agents do not wait for session-end hooks, so the `start` hook (cleanup after dead agents) is the safety net. For agents without hooks, add this to `AGENTS.md` or the agent's instruction file:
 
 ```markdown
-Start long-running processes with `bash <KIT>/skills/process-cleanup/scripts/track.sh -- <command>`.
-Before finishing, run `bash <KIT>/skills/process-cleanup/scripts/cleanup.sh` and report what it stopped.
+Start long-running processes with `bash <SKILLS>/process-cleanup/scripts/track.sh -- <command>`.
+Before finishing, run `bash <SKILLS>/process-cleanup/scripts/cleanup.sh` and report what it stopped.
 ```
 
 ## Verify

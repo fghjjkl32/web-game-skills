@@ -1,4 +1,4 @@
-// Copied unchanged from skills/korean-ui-copy/scripts/josa.js so the example can be served from its own folder.
+// Copied from skills/korean-ui-copy/scripts/josa.js (only these two header lines added) so the example can be served from its own folder.
 // Update by copying that file again.
 // Korean particle (josa) selection. Zero dependencies, ESM.
 //

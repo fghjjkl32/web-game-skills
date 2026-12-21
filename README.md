@@ -15,9 +15,9 @@
 | 자주 보이는 증상 | 원인 | 이 키트가 하는 일 |
 |---|---|---|
 | "테스트 다 통과했습니다"라고 했는데 시작 버튼이 눌리지 않습니다 | 단위 테스트와 봇은 내부 상태만 읽습니다. 헤드리스 탭에서는 `requestAnimationFrame`이 멈춰 화면이 검게 나오기도 합니다 | `web-game-playtest`가 실제 마우스와 키 입력으로 게임을 플레이하고 단계마다 스크린샷을 남깁니다. 직접 플레이하지 않았다면 보고서 첫 줄에 "Not actually playtested"를 쓰게 합니다 |
-| 이모지 아이콘, 둥근 CSS 상자, 캔버스 도형으로 그린 캐릭터 때문에 "AI가 만든 티가 난다"는 말을 듣습니다 | 에이전트는 가장 빨리 그릴 수 있는 방법을 고릅니다 | `game-anti-slop` 체크리스트가 이런 요소를 금지하고, `asset-harmonize`가 공개 라이선스 에셋 묶음을 찾아 서로 결이 맞는지 비교합니다 |
+| 이모지 아이콘, 둥근 CSS 상자, 캔버스 도형으로 그린 캐릭터 때문에 "AI가 만든 티가 난다"는 말을 듣습니다 | 에이전트는 가장 빨리 그릴 수 있는 방법을 고릅니다 | `game-anti-slop` 체크리스트가 이런 요소를 금지하고, `asset-harmonize`가 공개 라이선스 에셋 묶음을 찾아 외곽선, 채도, 크기가 서로 맞는지 비교합니다 |
 | 라이선스를 모르는 그림이 섞이거나, 출처 표기가 빠집니다 | "무료"라고 적힌 페이지를 라이선스로 착각합니다 | 에셋마다 출처, 라이선스, sha256을 `assets/manifest.json`에 기록하고 `asset-check.mjs`가 NC·ND·불명 라이선스를 거부합니다. CC-BY 같은 표기 의무 라이선스는 `THIRD_PARTY_NOTICES.md`로 모읍니다 |
-| 두 시간째 같은 판만 반복해야 다음 단계가 열립니다 | 종이 위 공식으로 정한 밸런스는 어딘가에서 두 배쯤 틀립니다 | `game-balance-sim`이 플레이어 유형별로 마일스톤 도달 시간과 정체 구간을 몇 초 안에 계산합니다 |
+| 두 시간째 같은 판만 반복해야 다음 단계가 열립니다 | 손으로 정한 비용을 실제 플레이 시간과 맞춰 보는 일이 드뭅니다 | `game-balance-sim`이 플레이어 유형별로 마일스톤 도달 시간과 정체 구간을 몇 초 안에 계산합니다 |
 | "삽가 나타났습니다", "물으로 이동합니다" 같은 문장이 나옵니다 | 변수 뒤에 조사를 고정해 두었습니다 | `korean-ui-copy`의 `josa.js`가 받침, ㄹ 받침, 숫자, 영문 약어를 보고 조사를 고릅니다 |
 | 에이전트가 끝난 뒤에도 dev 서버와 헤드리스 Chrome이 몇 시간씩 CPU를 씁니다 | 백그라운드로 띄운 프로세스를 잊습니다. `pkill node`로 정리하면 사용자 프로세스까지 죽습니다 | `process-cleanup`이 에이전트가 띄운 PID만 기록해 두었다가 그것만 종료합니다 |
 | 업데이트한 뒤 저장 데이터가 사라집니다 | 예전 저장을 읽지 못하면 새 저장으로 덮어쓰거나, 같은 출처의 다른 게임까지 `localStorage.clear()`로 지웁니다 | `save-migration`이 버전과 마이그레이션, 백업이 있는 저장소를 제공합니다 |
@@ -28,8 +28,8 @@
 | 스킬 | 역할 | 언제 쓰나요 | 결과물 |
 |---|---|---|---|
 | `game-scope` | 시작할 때 수준(프로토타입·데모·완성도 있는 무료 공개·상용), 토큰 예산, 사용할 스킬, 그림 방식(code·open·gen)을 한 화면에서 묻습니다 | 새 게임, 큰 기능 추가, 범위나 예산 변경, 오래 유지할 취향 피드백 | `.web-game-skills/brief.md`, `.web-game-skills/rules.md` |
-| `game-anti-slop` | 겉모습, 이해도, 온보딩, 성장, 전투, 문구를 점검하는 체크리스트와 다중 비평 루프 | 설계 초안을 잡을 때와 사람에게 넘기기 전 | 체크리스트 결과, 분야별 1~10점 비평과 수정 목록 |
-| `asset-harmonize` | 그림 방식 선택, 공개 에셋 찾기와 내려받기, 결 비교, 팔레트 재채색, 출처 기록 | 스프라이트·타일·UI·아이콘·소리가 필요할 때, 출시 전 라이선스 확인 | 비교 시트 PNG, 재채색한 이미지, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
+| `game-anti-slop` | 겉모습, 이해도, 온보딩, 성장, 전투, 문구를 점검하는 체크리스트, 그리고 여러 비평가가 분야별로 점수를 매기고 고치기를 반복하는 검토 | 설계 초안을 잡을 때와 사람에게 넘기기 전 | 체크리스트 결과, 분야별 1~10점 비평과 수정 목록 |
+| `asset-harmonize` | 그림 방식 선택, 공개 에셋 찾기와 내려받기, 외곽선·채도·크기 비교, 팔레트 재채색, 출처 기록 | 스프라이트·타일·UI·아이콘·소리가 필요할 때, 출시 전 라이선스 확인 | 비교 시트 PNG, 재채색한 이미지, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
 | `game-balance-sim` | 경제와 성장 공식을 순수 모듈로 분리하고 헤드리스로 시뮬레이션합니다 | 업그레이드, 해금, 방치형 성장이 있을 때 | 전략별 마일스톤 도달 시간 표, 정체 구간 목록, 목표 시간에 맞춘 파라미터 |
 | `korean-ui-copy` | 조사 자동 선택과 한국어 UI 문체 규칙(버튼은 명사·"~하기", 설명은 합니다체 한 문장) | 한국어 UI 문구를 쓰거나 검토할 때 | `josa()`·`format()`을 쓰는 문자열, 고친 문구 |
 | `game-feel` | 히트스톱, 트라우마 기반 화면 흔들림, 이징, 소리 타이밍, 입력 속도 조절 | 동작이 밋밋하거나, 반대로 흔들림이 과해 불쾌할 때 | `feel.mjs` 헬퍼를 쓰는 이벤트별 피드백 |
@@ -51,7 +51,7 @@ Agent Skills 형식에서 에이전트는 시작할 때 각 스킬의 `name`과 
 
 ```
 skills/web-game-playtest/
-  SKILL.md          ← 작업이 맞을 때 읽습니다 (75줄)
+  SKILL.md          ← 작업이 설명과 맞을 때 읽습니다 (75줄)
   references/       ← 본문이 가리킬 때만 읽습니다
   scripts/          ← 읽지 않고 실행합니다 (cdp-play.mjs)
 ```
@@ -75,7 +75,7 @@ flowchart TD
   P[process-cleanup<br/>세션 내내 PID 기록, 끝날 때 정리] -.-> G
 ```
 
-`brief.md`에 적힌 수준과 예산이 각 스킬의 강도를 정합니다. 예를 들어 프로토타입이면 비평 루프와 스토어 이미지를 건너뛰고 플레이테스트도 5분, 스크린샷 3~5장으로 줄입니다. `rules.md`에는 사용자가 남긴 취향 규칙("분홍색 위주 금지", "튜토리얼은 입력을 막을 것")이 날짜와 함께 한 줄씩 쌓이고, 이 규칙은 키트의 기본값보다 우선합니다.
+`brief.md`에 적힌 수준과 예산이 각 스킬이 어디까지 할지를 정합니다. 예를 들어 프로토타입이면 비평 루프와 스토어 이미지를 건너뛰고 플레이테스트도 5분, 스크린샷 3~5장으로 줄입니다. `rules.md`에는 사용자가 남긴 취향 규칙("분홍색 위주 금지", "튜토리얼은 입력을 막을 것")이 날짜와 함께 한 줄씩 쌓이고, 이 규칙은 키트의 기본값보다 우선합니다.
 
 ### 플레이테스트 드라이버
 
@@ -85,17 +85,17 @@ flowchart TD
 - 마우스는 CDP의 `Input` 이벤트로 보내므로 투명한 레이어가 버튼을 가리고 있으면 실제 사용자처럼 클릭이 막힙니다. `element.click()`으로는 잡히지 않는 문제입니다.
 - 키 입력은 페이지 안에서 `KeyboardEvent`로 보냅니다. 헤드리스에서 CDP 키 이벤트를 쓰면 프레임이 멈추는 경우가 있기 때문입니다.
 - `--raf`를 주면 `requestAnimationFrame`을 대기열로 바꿔 `{"frames": n}` 단계에서 정확히 1/60초씩 진행하고 `performance.now()`도 같이 맞춥니다. 느린 기계에서도 같은 단계가 같은 결과를 냅니다.
-- 오류가 나거나 Ctrl-C로 끊어도 띄운 Chrome은 항상 종료합니다. `localStorage`는 백업한 뒤 지정한 접두사의 키만 지울 수 있고, 접두사 없이 지우는 요청은 거부합니다.
+- 오류가 나거나 Ctrl-C로 끊어도 띄운 Chrome은 항상 종료합니다. `{"storage": "backup"}`은 `localStorage`의 모든 키를 파일로 저장하고, `{"storage": "remove"}`는 지정한 접두사가 붙은 키만 지웁니다. 접두사 없이 지우는 요청은 거부합니다.
 
 ### 프로세스 추적
 
 `process-cleanup`은 "에이전트가 띄운 것만 끈다"는 원칙으로 동작합니다.
 
-1. `track.sh -- <명령>`으로 띄우거나 훅이 셸 명령 전후의 프로세스 목록을 비교해, 새로 생긴 dev 서버와 `--remote-debugging-port` 프로세스를 기록합니다. 에이전트 프로세스의 자손이거나 PID 1로 떨어져 나간 프로세스만 기록하므로 사용자가 자기 터미널에서 띄운 프로세스는 기록되지 않습니다.
+1. `track.sh -- <명령>`으로 띄운 프로세스를 기록합니다. 훅을 쓰면 셸 명령 전후의 프로세스 목록을 비교해 새로 생긴 dev 서버와 `--remote-debugging-port` 프로세스도 기록합니다. 에이전트 프로세스의 자손이거나 PID 1로 떨어져 나간 프로세스만 기록하므로 사용자가 자기 터미널에서 띄운 프로세스는 기록되지 않습니다.
 2. 기록에는 PID와 함께 프로세스 시작 시각이 들어갑니다. 종료할 때 시작 시각이 다르면 다른 프로그램이 같은 PID를 다시 쓴 것으로 보고 건너뜁니다.
 3. 세션이 끝나면 그 세션의 기록과 자식 프로세스만 종료합니다. 다음 세션이 시작될 때는 이미 끝난 에이전트가 남긴 프로세스를 정리합니다.
 
-테스트(`skills/process-cleanup/tests/test-proctrack.sh`)는 실제 더미 서버를 띄워, 에이전트의 프로세스는 종료되고 미리 떠 있던 프로세스, 관계없는 프로세스, 위조한 기록은 살아남는지 확인합니다.
+테스트(`skills/process-cleanup/tests/test-proctrack.sh`)는 가짜 서버를 실제로 띄워, 에이전트의 프로세스는 종료되고 미리 떠 있던 프로세스, 관계없는 프로세스, 위조한 기록은 살아남는지 확인합니다.
 
 ### 그림 방식(art line)
 
@@ -172,20 +172,21 @@ mkdir -p .agents/skills && cp -R web-game-skills/skills/* .agents/skills/   # �
 
 ## 예제 게임: Timber Camp
 
-[examples/timber-camp](examples/timber-camp)은 이 키트의 규칙대로 만든 작은 게임입니다. 나무를 베어 통나무를 캠프로 나르고, 작업대에서 도구를 강화해 문과 오두막을 짓습니다. 빌드 단계와 의존성이 없습니다.
+[examples/timber-camp](examples/timber-camp)는 이 키트의 규칙대로 만든 작은 게임입니다. 나무를 베어 통나무를 캠프로 나르고, 작업대에서 도구를 강화해 문과 오두막을 짓습니다. 빌드 단계와 의존성이 없습니다.
 
 - 그림은 Kenney의 CC0 묶음(Tiny Town, Tiny Dungeon, Input Prompts Pixel)을 쓰고, 모든 파일이 `assets/manifest.json`에 기록되어 `asset-check.mjs`를 통과합니다.
 - 튜토리얼은 코치마크 방식입니다. 게임을 멈추고 화면을 어둡게 한 뒤 카드 한 장을 보여 주고, 대상만 밝혀 필요한 행동만 허용합니다.
 - 경제 공식은 `src/economy.js` 한 곳에 있고 게임과 `sim.mjs`가 같은 파일을 가져다 씁니다.
-- `playtest/steps.json`은 처음 하는 플레이어의 순서대로 게임을 진행하는 플레이테스트 단계입니다.
+- `playtest/steps.json`은 처음 하는 플레이어의 순서대로 게임을 진행하는 플레이테스트 단계입니다. 마지막 몇 단계는 반복 작업을 건너뛰려고 `?dev`로 통나무를 넣어 줍니다.
 
 ```bash
 cd examples/timber-camp
-python3 -m http.server 5417 --bind 127.0.0.1    # 다른 게임과 겹치지 않는 포트
+bash ../../skills/process-cleanup/scripts/track.sh -- python3 -m http.server 5417 --bind 127.0.0.1   # 다른 게임과 겹치지 않는 포트, 정리할 수 있게 기록합니다
 node ../../skills/web-game-playtest/scripts/cdp-play.mjs \
   --url "http://127.0.0.1:5417/?dev&lang=ko" --steps playtest/steps.json --out playtest-out/ --raf
 node sim.mjs                                    # 밸런스 표
 node ../../skills/asset-harmonize/scripts/asset-check.mjs
+bash ../../skills/process-cleanup/scripts/cleanup.sh   # 위에서 띄운 서버만 종료합니다
 ```
 
 | 튜토리얼 카드 | 작업대 |
@@ -202,7 +203,7 @@ AGENTS.md               어떤 상황에 어떤 스킬을 쓰는지 에이전트
 examples/timber-camp/   예제 게임
 evals/                  스킬이 있을 때와 없을 때를 비교하는 평가 케이스와 실행기
 tools/                  테스트, 스킬 형식 검사, 링크 검사, 개인 정보 검사
-docs/                   조사 기록, 작업 기록, README 이미지
+docs/                   조사 기록, 프로젝트 기록, README 이미지
 ```
 
 ## 요구 사항
@@ -220,7 +221,6 @@ bash tools/run-tests.sh
 node tools/validate-skills.mjs
 node tools/check-links.mjs
 bash tools/privacy-check.sh
-node evals/selftest.mjs
 ```
 
 ## 한계
