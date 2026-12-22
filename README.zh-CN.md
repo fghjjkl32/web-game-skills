@@ -128,8 +128,6 @@ flowchart TD
 
 以上路径于 2026-12-21 对照各智能体的官方文档核实（[docs/research-notes.md](docs/research-notes.md)），不同版本之间可能有变化。
 
-仓库目前是私有的。用有访问权限的 GitHub 账号完成 git 认证（例如 `gh auth login`）后，下面的命令即可使用。
-
 **Claude Code**（安装技能和钩子）
 
 ```

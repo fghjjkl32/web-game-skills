@@ -128,8 +128,6 @@ Each game picks one source for its art. The split follows the approach of [HKUDS
 
 Paths were checked against each agent's official docs on 2026-12-21 ([docs/research-notes.md](docs/research-notes.md)) and may change between versions.
 
-The repository is private for now. The commands below work once git is authenticated (for example with `gh auth login`) as a GitHub account that has access.
-
 **Claude Code** (installs the skills and the hook)
 
 ```

@@ -128,8 +128,6 @@ flowchart TD
 
 경로는 2026년 12월 21일에 각 에이전트의 공식 문서에서 확인했습니다([docs/research-notes.md](docs/research-notes.md)). 에이전트 버전에 따라 바뀔 수 있습니다.
 
-현재 저장소는 비공개입니다. 아래 명령은 이 저장소에 접근할 수 있는 GitHub 계정으로 git 인증(`gh auth login` 등)이 되어 있을 때 동작합니다.
-
 **Claude Code** (스킬과 훅이 함께 설치됩니다)
 
 ```

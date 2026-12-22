@@ -128,8 +128,6 @@ Cada juego elige un único origen para sus gráficos. La división sigue el enfo
 
 Las rutas se verificaron con la documentación oficial de cada agente el 2026-12-21 ([docs/research-notes.md](docs/research-notes.md)) y pueden cambiar entre versiones.
 
-Por ahora el repositorio es privado. Los comandos siguientes funcionan cuando git está autenticado (por ejemplo, con `gh auth login`) con una cuenta de GitHub que tenga acceso.
-
 **Claude Code** (instala las skills y el hook)
 
 ```

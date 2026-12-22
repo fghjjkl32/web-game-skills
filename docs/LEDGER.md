@@ -7,7 +7,7 @@ Project log so interrupted work can resume. Requirements and decisions are the s
 - Agent-agnostic: open Agent Skills format (`skills/<name>/SKILL.md`, frontmatter `name` + `description` only). No agent-specific tool names in skill bodies; per-agent notes only where a capability differs.
 - Scripts: plain Node (22+, zero deps), POSIX shell, or Python 3 (Pillow where noted). Runnable from any terminal.
 - Claude Code plugin manifests in `.claude-plugin/` are one install path; READMEs document the others.
-- Repo name `web-game-skills`. Remote: PRIVATE `fghjjkl32/web-game-skills` (never public). Plugin names must not start with `claude-`.
+- Repo name `web-game-skills`. Remote: `fghjjkl32/web-game-skills`, made PUBLIC on 2026-12-22 at the owner's request. Plugin names must not start with `claude-`.
 - READMEs in ko (primary), en, ja, zh-CN, es with a language switcher. Each covers why (symptom -> skill), what (role, trigger, outputs per skill), how (progressive loading, flow from game-scope, playtest driver, process tracking, art lines), agents and install, prompts, example game, layout, requirements, limitations, roadmap, acknowledgements, license. Written natively per language; Korean follows plain, complete-sentence style. No claims beyond the code.
 - Root AGENTS.md tells any agent which skill to use when.
 - No private data (company, product or people names, emails, home paths, private URLs, ids). Personal terms live in a file outside the repo (`PRIVACY_TERMS_FILE`).

@@ -128,8 +128,6 @@ flowchart TD
 
 パスは 2026-12-21 に各エージェントの公式ドキュメントで確認したもので（[docs/research-notes.md](docs/research-notes.md)）、バージョンによって変わる可能性があります。
 
-リポジトリは今のところ非公開です。以下のコマンドは、アクセス権のある GitHub アカウントで git の認証を済ませておけば（たとえば `gh auth login`）使えます。
-
 **Claude Code**（スキルとフックをインストールします）
 
 ```
