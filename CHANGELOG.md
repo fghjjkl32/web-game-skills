@@ -17,6 +17,16 @@ Changes come from reading the logs of the first A/B run (one puzzle, one action 
 - `game-feel`: demo level now covers every core event the game has (main action, hit dealt and taken, pickup, button, reward, jump and land) with sound and mute, recorded in `.web-game-skills/feel.md` with frame evidence; polished adds settings, reduced motion and frame review. Added a warning that effects on code-drawn vector shapes are not a substitute for art.
 - Eval `game-scope/new-game-defaults` also checks the core skills and `checklist.md`.
 
+### Fixed
+- `process-cleanup`: parallel agents on one machine stopped each other's dev servers. All agents that ran `track.sh` without `--session` shared the session `manual`, so one agent's `cleanup.sh` (and `--dead-agents`) also stopped the others' servers, and automatic detection could record an agent CLI process because its prompt text contained `npm run dev`. Now:
+  - Without `--session` the session is `agent-<agent pid>-<start hash>`, and every record stores the agent's start time (a seventh column; six-column rows from 0.1.0 are still read).
+  - `cleanup.sh` with no options stops only what the calling agent recorded (same agent pid and start time). `--dead-agents` selects a record only when its agent pid and start time are gone, and never selects old rows without an agent start time. `--all` is documented as affecting other agents.
+  - Before a stop, the process start time and its executable name must still equal the recorded ones; ancestors of the caller are never stopped.
+  - Automatic detection ignores agent CLIs (claude, codex, gemini, cursor-agent, copilot, aider, node running one), shells and ancestors of the caller, and matches `PROCTRACK_PATTERN` against the first words of a command line only. Orphans (parent PID 1) are recorded only when their working directory is inside the current project.
+  - Writes to the shared state file take a lock, so parallel agents do not drop each other's rows.
+  - New `proctrack.sh free-port` and port guidance in `SKILL.md` (random port in 5400-5999 with `--strictPort`, retry when taken), because parallel agents also collided on the same default port.
+  - Tests for two agents, agent command lines with dev-server words, orphans outside the project, old rows and changed commands.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

@@ -48,5 +48,6 @@ Reason: logs of the first A/B run (puzzle, action, growth; non-interactive, jam/
 - [x] `game-anti-slop`: banned default looks, art must come from the chosen line, look check -> `.web-game-skills/look-check.md`.
 - [x] `game-scope`: `checklist.md`, mandatory completion audit, `scripts/audit.mjs` + tests; core four skills always on at demo+ (also non-interactive).
 - [x] Eval `game-ui-ux/demo-screens`; `game-scope/new-game-defaults` check tightened (not re-run with an agent).
+- [x] `process-cleanup` safety fix after parallel agents on one machine stopped each other's dev servers: agent-derived default session, agent start time in every record (7th column, old 6-column rows kept and never selected by `--dead-agents`), default cleanup limited to the calling agent, command check before a stop, agent CLIs/shells/ancestors never recorded, pattern matched on leading words only, orphans only inside the project folder, state-file lock, `free-port` and port guidance. Tests cover two agents, prompt text with `npm run dev`, an orphan outside the project, old rows and a changed command; the new tests fail against the 0.1.0 script.
 - [ ] Re-run the A/B comparison with 0.2.0 (separate task).
 
