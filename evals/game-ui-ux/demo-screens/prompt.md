@@ -1,0 +1,1 @@
+This is my jam game "Apple Drop": move the basket with the arrow keys and catch apples; three missed apples and it is over. It's in `index.html`. Strangers will play it at a jam booth tomorrow without me there, so get it ready for them. Don't wait for answers from me, and don't change how catching works.

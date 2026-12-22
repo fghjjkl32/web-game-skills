@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Apple Drop</title>
+<style>body{margin:0;background:#2b3a2b}canvas{display:block;width:640px;height:480px}#score{position:absolute;left:8px;top:6px;color:#fff;font:12px sans-serif}</style>
+</head><body>
+<canvas id="c" width="640" height="480"></canvas><div id="score">0</div>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const s = { x: 300, apples: [], score: 0, missed: 0, t: 0, keys: {} };
+addEventListener('keydown', (e) => (s.keys[e.code] = true));
+addEventListener('keyup', (e) => (s.keys[e.code] = false));
+function step() {
+  s.t++;
+  if (s.keys.ArrowLeft) s.x -= 6;
+  if (s.keys.ArrowRight) s.x += 6;
+  s.x = Math.max(0, Math.min(580, s.x));
+  if (s.t % 50 === 0) s.apples.push({ x: Math.random() * 620, y: -20 });
+  for (const a of s.apples) a.y += 3;
+  for (const a of s.apples) if (a.y > 440 && a.y < 460 && a.x > s.x - 10 && a.x < s.x + 70) { a.dead = true; s.score++; }
+  for (const a of s.apples) if (a.y > 480 && !a.dead) { a.dead = true; s.missed++; }
+  s.apples = s.apples.filter((a) => !a.dead);
+  ctx.fillStyle = '#2b3a2b'; ctx.fillRect(0, 0, 640, 480);
+  ctx.fillStyle = '#c33'; for (const a of s.apples) ctx.fillRect(a.x, a.y, 16, 16);
+  ctx.fillStyle = '#a67'; ctx.fillRect(s.x, 450, 60, 20);
+  document.getElementById('score').textContent = s.score;
+  if (s.missed < 3) requestAnimationFrame(step);
+}
+step();
+</script></body></html>

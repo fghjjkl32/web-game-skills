@@ -4,7 +4,7 @@
 
 Skills that stop coding agents from making the same mistakes every time they build a browser game. They use the open [Agent Skills](https://agentskills.io/specification) format (`skills/<name>/SKILL.md`), so the same files work in Claude Code, Codex CLI, Gemini CLI, Cursor and GitHub Copilot.
 
-There are 13 skills; one of them, `process-cleanup`, also runs as an agent hook. Each skill pairs the rules an agent should follow with scripts that make those rules enforceable: a headless-browser play driver, an asset provenance checker, a balance simulator, a Korean particle picker and more.
+There are 14 skills; one of them, `process-cleanup`, also runs as an agent hook. Each skill pairs the rules an agent should follow with scripts that make those rules enforceable: a headless-browser play driver, an asset provenance checker, a balance simulator, a Korean particle picker and more.
 
 ![The Timber Camp example game, driven by the playtest script](docs/images/timber-camp-play.gif)
 
@@ -22,17 +22,20 @@ Ask an agent to "make a game" and you often get something that runs but feels of
 | Dev servers and headless Chrome keep burning CPU for hours after the agent is done | Background processes are forgotten, and `pkill node` takes the user's own processes with them | `process-cleanup` records only the PIDs the agent started and stops only those |
 | Saves vanish after an update | An old save that fails to load is overwritten, or `localStorage.clear()` wipes other games on the same origin | `save-migration` provides a versioned store with migrations and backups |
 | You wanted a quick prototype and got critic rounds and store art, plus the token bill | Nobody set the target before starting | `game-scope` asks up front for the level, budget, skills and art line and records them in `brief.md`, which every other skill reads first |
+| The brief lists skills that the agent never opens before it reports "done" | Skills are chosen at the start and nothing checks at the end that they were applied | `game-scope` writes `checklist.md` with what each skill must leave behind and where the evidence is; before reporting done the agent re-reads each skill's `SKILL.md` and fills the evidence, and `audit.mjs` fails when an evidence file is missing |
+| A demo with no tutorial, no pause, no game-over screen, and a score in small text in a corner | The rules get built; screen flow and guidance get skipped | `game-ui-ux` requires, even at demo level, a title screen with mute, a coachmark tutorial, an intro card for every element, a readable HUD, pause, and end screens with retry, and audits them on screenshots with a numbered list |
 
 ## The skills
 
 | Skill | Role | When it is used | Output |
 |---|---|---|---|
-| `game-scope` | Asks on one screen for the level (prototype, demo, polished free release, commercial), token budget, skills to use and art line (code, open, gen) | A new game, a big feature, a change of scope or budget, taste feedback worth keeping | `.web-game-skills/brief.md`, `.web-game-skills/rules.md` |
-| `game-anti-slop` | Checklist for look, understanding, onboarding, progression, combat and copy, plus a multi-critic review loop | When the design is drafted and before a build goes to a person | Checklist results, 1-10 scores per area with concrete fixes |
+| `game-scope` | Asks on one screen for the level (prototype, demo, polished free release, commercial), token budget, skills to use and art line (code, open, gen); at the end, audits that every chosen skill was applied | A new game, a big feature, a change of scope or budget, taste feedback worth keeping, right before reporting a game as done | `.web-game-skills/brief.md`, `.web-game-skills/rules.md`, `.web-game-skills/checklist.md`, the `audit.mjs` result |
+| `game-anti-slop` | Checklist for look, understanding, onboarding, progression, combat and copy, banned default looks (such as neon shapes on a dark grid), plus a multi-critic review loop | When the design is drafted and before a build goes to a person | Checklist results, `look-check.md`, 1-10 scores per area with concrete fixes |
+| `game-ui-ux` | Screen flow (title, pause, game over, clear), a HUD readable in the world, text of 14px or more on a canvas sized to `devicePixelRatio`, UI from the art assets, an intro card per element, coachmark tutorial, failure reasons, goals and progress | Building or reviewing HUD, menus or tutorials; "unfriendly" feedback; before a demo or bigger goes to a person | Numbered audit in `.web-game-skills/ui-audit.md` |
 | `asset-harmonize` | Picks the art line, finds and downloads open packs, compares their style, recolors to the palette, records provenance | Sprites, tiles, UI, icons or sounds are needed; licence check before release | Comparison sheet PNG, recolored images, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
 | `game-balance-sim` | Moves economy formulas into a pure module and simulates them headlessly | Upgrades, unlocks, idle or incremental progression | Time-to-milestone table per strategy, stall list, parameters tuned to a target time |
 | `korean-ui-copy` | Automatic Korean particles and UI voice rules (buttons are nouns or "~하기", descriptions are one 합니다체 sentence) | Writing or reviewing Korean UI text | Strings that go through `josa()` and `format()`, revised copy |
-| `game-feel` | Hitstop, trauma-based screen shake, easing, sound timing, relaxed input pacing | Actions feel flat, or the shake is so strong it becomes unpleasant | Per-event feedback built on the `feel.mjs` helpers |
+| `game-feel` | Hitstop, trauma-based screen shake, easing, sound timing, relaxed input pacing; from demo level, feedback and sound for every core event plus mute | Actions feel flat, or the shake is so strong it becomes unpleasant | Per-event feedback built on the `feel.mjs` helpers, `feel.md` with frame evidence |
 | `save-migration` | Versioned saves, migrations, backups, prefixed keys | The save format changes, or an update ships to people who already have saves | The `save.mjs` store and a test fixture per version |
 | `game-performance` | Measures frame-time percentiles and hitches, then walks through the common causes in order | Frame drops, slow start-up, high-DPI cost, low-end devices | `frame-probe.mjs` results (p50, p95, p99, hitch count), quality settings |
 | `p2p-multiplayer` | Host-authoritative WebRTC, join codes, handling a host that leaves | Online play between browsers without a game server | Host and client structure, two-tab and two-machine test steps |
@@ -47,7 +50,7 @@ Ask an agent to "make a game" and you often get something that runs but feels of
 
 ### Skills load only when needed
 
-With Agent Skills, an agent reads just each skill's `name` and `description` at start-up, about 100 tokens per skill. When a task matches a description, the agent reads that `SKILL.md`; it opens the `references/` files the body points to only if it needs them, and it runs `scripts/` without reading them. Thirteen installed skills therefore cost almost nothing on work that has nothing to do with games.
+With Agent Skills, an agent reads just each skill's `name` and `description` at start-up, about 100 tokens per skill. When a task matches a description, the agent reads that `SKILL.md`; it opens the `references/` files the body points to only if it needs them, and it runs `scripts/` without reading them. Fourteen installed skills therefore cost almost nothing on work that has nothing to do with games.
 
 ```
 skills/web-game-playtest/
@@ -62,7 +65,7 @@ skills/web-game-playtest/
 flowchart TD
   A[game-scope<br/>level, budget, skills, art line] --> B[".web-game-skills/brief.md<br/>rules.md"]
   B --> C[asset-harmonize<br/>check lines, pick assets, write manifest]
-  B --> D[game-anti-slop<br/>review the design draft]
+  B --> D[game-anti-slop · game-ui-ux<br/>review the design draft]
   C --> E[Build]
   D --> E
   E -.as needed.-> F[game-feel · game-balance-sim · korean-ui-copy<br/>save-migration · p2p-multiplayer · game-performance]
@@ -70,7 +73,8 @@ flowchart TD
   E --> G[web-game-playtest<br/>play with real input, read the screenshots]
   G --> H[game-anti-slop<br/>pre-handoff checklist and critic loop]
   H -->|areas under 8| E
-  H --> I[web-game-deploy]
+  H --> K[game-scope<br/>completion audit: checklist.md, audit.mjs]
+  K --> I[web-game-deploy]
   I --> J[game-store-kit]
   P[process-cleanup<br/>records PIDs all session, cleans up at the end] -.-> G
 ```
@@ -196,7 +200,7 @@ bash ../../skills/process-cleanup/scripts/cleanup.sh   # stop only the server st
 ## Repository layout
 
 ```
-skills/<name>/          13 skills: SKILL.md, references/, scripts/, tests/
+skills/<name>/          14 skills: SKILL.md, references/, scripts/, tests/
 hooks/hooks.json        process-cleanup hook for the Claude Code plugin
 .claude-plugin/         Claude Code plugin and marketplace manifests
 AGENTS.md               tells agents which skill to use when
@@ -229,12 +233,12 @@ bash tools/privacy-check.sh
 - The rules come from one person's feedback on games that agents built. If your taste differs, write your own rules in `.web-game-skills/rules.md`; they take priority over the kit's defaults.
 - Agents can skip instructions. Small models sometimes saw a skill listed and never opened it (see the results in [evals/README.md](evals/README.md)).
 - Reading and following skills costs tokens. Lowering the level and budget in `game-scope` cuts critic rounds and screenshots.
-- There are 12 eval cases, and only 4 of them have been run with Claude Code, once or twice per mode. They show whether a skill changes the agent's behaviour; they are not a quality benchmark.
+- There are 13 eval cases, and only 4 of them have been run with Claude Code, once or twice per mode. They show whether a skill changes the agent's behaviour; they are not a quality benchmark.
 - The `gen` adapters were written from the official docs and tested against fake responses, but have not been called against the real paid APIs.
 
 ## Roadmap
 
-- **Blind A/B quality test**: build puzzle, action and progression games from the same prompts with and without the kit, and have people who do not know which is which play and compare them. The results will be published in this README whichever way they go.
+- **Blind A/B quality test**: build puzzle, action and progression games from the same prompts with and without the kit, and have people who do not know which is which play and compare them. The results will be published in this README whichever way they go. A first, non-blind run was used only to find gaps in the kit (the 0.2.0 changes); the blind comparison has not been done yet.
 - More eval cases, and more runs per case.
 - Run the eval runner for real on more agents (so far only Claude Code has been run).
 

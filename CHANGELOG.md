@@ -2,6 +2,21 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - Unreleased
+
+Changes come from reading the logs of the first A/B run (one puzzle, one action and one growth game, each built once with and once without the kit by a non-interactive agent asked for a jam/demo-level game). In those kit runs, `brief.md` listed `game-feel` but only the action run opened it; only the growth run used pack art (the action run drew neon shapes on a dark grid, the same look as the run without the kit; the puzzle run used no assets); the demo row of `game-feel` allowed almost no feedback; and the kit had no skill for game UI/UX. These changes target those gaps. They are not evidence that the kit makes games better; that needs a new blind comparison.
+
+### Added
+- `game-ui-ux` (14th skill): screen flow (title with mute, pause, game-over and clear screens with retry), HUD readable in the world, text of 14px or more with a canvas sized to `devicePixelRatio`, UI from the game's art assets, intro cards for every element, coachmark tutorial, failure reasons, goals and progress, a numbered audit list in `references/audit.md` and patterns in `references/patterns.md`. Demo level requires the screens, tutorial, intro cards, readable HUD, pause, mute and end screens.
+- `game-scope`: `.web-game-skills/checklist.md` (one row per chosen skill with evidence paths) and a mandatory completion audit before reporting done: read each chosen skill's `SKILL.md`, produce its evidence, fix gaps. `scripts/audit.mjs` fails when rows are not done, evidence files are missing, or image paths named inside evidence files are missing; tests in `tests/audit.test.mjs`.
+- `game-anti-slop`: banned default looks (neon/glow shapes on a dark grid with thin sans-serif HUD, flat dashboard, gradient blob, placeholder geometry, terminal), the rule that characters, enemies, backgrounds and UI frames come from the chosen art line, and a look check of the title and play screenshots written to `.web-game-skills/look-check.md`.
+- Eval case `game-ui-ux/demo-screens`.
+
+### Changed
+- `game-scope`: at demo level and above `game-ui-ux`, `game-feel`, `game-anti-slop` and `asset-harmonize` are always in the chosen skills, including when defaults are taken without asking.
+- `game-feel`: demo level now covers every core event the game has (main action, hit dealt and taken, pickup, button, reward, jump and land) with sound and mute, recorded in `.web-game-skills/feel.md` with frame evidence; polished adds settings, reduced motion and frame review. Added a warning that effects on code-drawn vector shapes are not a substitute for art.
+- Eval `game-scope/new-game-defaults` also checks the core skills and `checklist.md`.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

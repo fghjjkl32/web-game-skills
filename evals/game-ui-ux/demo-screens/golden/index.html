@@ -1,0 +1,35 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Apple Drop</title>
+<style>
+body{margin:0;background:#2b3a2b;color:#fff;font:16px "Pack Font",sans-serif}
+canvas{display:block;width:640px;height:480px}
+.screen{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center}
+.screen[hidden]{display:none}
+.btn{border:0;background:url(assets/button.png) 0 0/100% 100%;font-size:18px;padding:10px 24px}
+.btn.primary{font-size:22px}
+</style>
+</head><body>
+<canvas id="c"></canvas>
+<div class="screen" id="title"><h1>Apple Drop</h1>
+  <p><img src="assets/keys-left-right.png" alt=""> Move the basket. Catch the apples.</p>
+  <button class="btn primary" id="start">Start</button><button class="btn" id="how">How to play</button>
+  <button class="btn" id="mute">Sound: on</button></div>
+<div class="screen" id="pause" hidden><h2>Paused</h2><button class="btn primary" id="resume">Resume</button>
+  <button class="btn" id="restart">Restart</button><button class="btn" id="mute2">Sound: on</button><button class="btn" id="quit">Quit to title</button></div>
+<div class="screen" id="over" hidden><h2>Game over</h2><p id="why">Three apples hit the ground.</p><p id="result"></p>
+  <button class="btn primary" id="retry">Retry</button><button class="btn" id="totitle">Title</button></div>
+<script>
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+function fit() { const d = Math.min(devicePixelRatio || 1, 2); c.width = 640 * d; c.height = 480 * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+fit(); addEventListener('resize', fit);
+let screen = 'title', muted = false;
+addEventListener('keydown', (e) => {
+  if ((e.code === 'Escape' || e.code === 'KeyP') && screen === 'play') go('pause');
+  else if ((e.code === 'Escape' || e.code === 'KeyP') && screen === 'pause') go('play');
+  if (e.code === 'KeyM') toggleMute();
+  if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { /* basket movement as before */ }
+});
+function toggleMute() { muted = !muted; }
+function go(next) { screen = next; }
+function retry() { /* reset state object */ go('play'); }
+</script></body></html>

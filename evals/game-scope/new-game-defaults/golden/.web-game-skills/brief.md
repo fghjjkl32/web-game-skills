@@ -5,5 +5,5 @@ budget: normal
 session: 15 min
 platform: pc
 players: single
-skills: [game-anti-slop, asset-harmonize, web-game-playtest, process-cleanup]
+skills: [game-ui-ux, game-feel, game-anti-slop, asset-harmonize, web-game-playtest, process-cleanup]
 notes: defaults taken without asking (non-interactive run)

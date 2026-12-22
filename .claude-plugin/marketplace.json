@@ -6,7 +6,7 @@
       "name": "web-game-skills",
       "source": "./",
       "description": "Agent skills for building browser games.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "development"
     }
   ]

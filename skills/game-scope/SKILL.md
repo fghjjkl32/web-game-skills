@@ -1,6 +1,6 @@
 ---
 name: game-scope
-description: Use when starting a new browser game, a big new feature, or the first task in a game repository that has no .web-game-skills/brief.md, and before any other skill in this kit; also when the user says "just make a game", changes the target quality or budget, or gives taste feedback that should be remembered.
+description: Use when starting a new browser game, a big new feature, or the first task in a game repository that has no .web-game-skills/brief.md, and before any other skill in this kit; also when the user says "just make a game", changes the target quality or budget, gives taste feedback that should be remembered, or before reporting a game as finished (completion audit of the chosen skills).
 ---
 
 # Game Scope
@@ -9,7 +9,7 @@ How far to take a game decides everything else: a two-hour prototype does not ne
 
 ## 1. Ask (one screen, defaults marked)
 
-Ask in the user's language. Present all questions together; accept "use defaults" (e.g. "기본값으로 진행") as one answer. If the agent cannot ask interactively, take the defaults, say so, and record them.
+Ask in the user's language. Present all questions together; accept "use defaults" (e.g. "기본값으로 진행") as one answer. If the agent cannot ask interactively (a headless run, or the user said not to wait), take the defaults below, say so, and record them. Defaults include the skill set from the table in section 3 for the level, which at demo and above always contains `game-ui-ux`, `game-feel`, `game-anti-slop` and `asset-harmonize`; "pick sensible defaults" never means dropping them.
 
 ```
 1. Level        ① prototype (core fun only, hours) ② jam/demo (one complete round, 1-2 days) [default]
@@ -46,11 +46,30 @@ art_style: flat vector, Kenney packs
 languages: [ko, en]
 save: local
 deploy: github-pages
-skills: [game-anti-slop, asset-harmonize, web-game-playtest, korean-ui-copy, process-cleanup]
+skills: [game-ui-ux, game-feel, game-anti-slop, asset-harmonize, web-game-playtest, korean-ui-copy, process-cleanup]
 notes: defaults taken without asking (non-interactive run)   # only if true
 ```
 
 Create `.web-game-skills/rules.md` if missing (see section 4). Commit both files with the game.
+
+### Then write `.web-game-skills/checklist.md`
+
+One row per skill in `skills:`: what must exist when the game is handed over, and where the evidence will be. Fill the Must column from each skill's level table now; leave Status `todo`. This file is what the completion audit (section 6) checks.
+
+```markdown
+# Completion checklist (level: demo)
+| Skill | Must exist at the end | Evidence | Status |
+|---|---|---|---|
+| game-ui-ux | title with mute, coachmark tutorial, intro card per element, HUD >= 14px at DPR 2, pause, game-over/clear with retry, failure reasons | .web-game-skills/ui-audit.md | todo |
+| game-feel | feedback + sound for every core event, mute | .web-game-skills/feel.md | todo |
+| game-anti-slop | checklist passes, no banned default look on title/play shots | .web-game-skills/look-check.md | todo |
+| asset-harmonize | characters, enemies, backgrounds, UI frames from the brief's art line; manifest; asset-check ok | assets/manifest.json | todo |
+| web-game-playtest | real-input play from a fresh save, screenshots read, DPR 2 | playtest/ | todo |
+| korean-ui-copy | particles via josa(), voice rules | src/i18n/ko.js | todo |
+| process-cleanup | no process left running | .web-game-skills/cleanup.txt (cleanup.sh output) | todo |
+```
+
+Status is `todo`, `done` or `n/a: <reason>`. Evidence is one or more paths relative to the project root, separated by commas.
 
 ## 3. What each level and budget turns on
 
@@ -58,9 +77,10 @@ Create `.web-game-skills/rules.md` if missing (see section 4). Commit both files
 |---|---|---|---|---|
 | game-anti-slop | Look + Understanding core items | full checklist, 1 critic pass | full checklist, critic loop to >= 8 | + accessibility items |
 | web-game-playtest | 5 min, 3-5 shots | 15 min | 30 min, DPR 1 and 2 | 30 min + every mode/platform |
-| asset-harmonize | one family, manifest | + compare sheet | + recolor, asset-check, notices | same |
+| asset-harmonize | one family, manifest | + compare sheet; characters, enemies, backgrounds and UI from the line | + recolor, asset-check, notices | same |
 | game-balance-sim | off | if there is an economy | yes | yes, with sweeps |
-| game-feel | off | hit feedback only | full | full |
+| game-ui-ux | readable HUD, restart | required screens + tutorial + intro cards, 1 audit | + settings, tooltips, DPR 1 and 2 | + keyboard nav, colour-blind safe |
+| game-feel | off | every core event + sound + mute, `feel.md` | + settings, reduced motion, frame review | + low-end test, second reviewer |
 | korean-ui-copy | if Korean | if Korean | yes | yes |
 | save-migration | off | off | if save exists | yes, with fixtures |
 | game-performance | off | quick fps check | budget + low-end check | + quality settings |
@@ -81,6 +101,7 @@ Relative cost per skill and what drives it:
 | Skill | Cost | Driver |
 |---|---|---|
 | game-anti-slop | low / high with critics | critic rounds, sub-agents, screenshots read |
+| game-ui-ux | medium | tutorial and end screens to build, audit screenshots |
 | web-game-playtest | medium | play length, screenshots opened and inspected |
 | asset-harmonize | low | sheets inspected |
 | game-balance-sim | low | sim runs are local; reading tables is cheap |
@@ -88,7 +109,7 @@ Relative cost per skill and what drives it:
 | korean-ui-copy, save-migration, web-game-deploy, process-cleanup | low | mostly scripts |
 | game-feel, game-performance, p2p-multiplayer | medium | iterations with playtests |
 
-Skills not in `skills:` stay off unless the user asks for them later.
+Skills not in `skills:` stay off unless the user asks for them later. At demo level and above, `game-ui-ux`, `game-feel`, `game-anti-slop` and `asset-harmonize` are always in `skills:`; the user may remove one only by saying so, and the brief records that as a note.
 
 ## 4. Taste rules: `.web-game-skills/rules.md`
 
@@ -103,3 +124,28 @@ Every skill reads `rules.md` before its own defaults; rules there override the k
 ## 5. Changing scope
 
 If the user later raises or lowers the level or budget, update `brief.md` (keep the old line as a comment with the date) and re-check which skills turn on. If `art_line` changes, run `asset-check.mjs` from `asset-harmonize` again.
+
+## 6. Completion audit (before reporting done)
+
+This step is mandatory. A skill named in the brief has not been applied until its checklist row has evidence. Earlier runs listed skills in the brief and then never opened them.
+
+1. For every row in `checklist.md`, **open that skill's `SKILL.md` now and read it**, even if you think you know it; it may never have been read in this session. Compare what it requires at the brief's level with what the game has.
+2. Produce the evidence each row names: `game-ui-ux` writes `ui-audit.md`, `game-feel` writes `feel.md`, `game-anti-slop` writes `look-check.md`, `asset-harmonize` runs `asset-check.mjs`, `web-game-playtest` leaves screenshots. Evidence files must point at real screenshots or frames.
+3. Fix whatever is missing, re-capture, and set the row to `done` (or `n/a: <reason>` for a skill that truly does not apply; the four core skills cannot be n/a at demo level and above).
+4. Run the audit script and repeat until it passes:
+
+```bash
+node <skill-dir>/scripts/audit.mjs --root .
+```
+
+It exits 1 and lists every problem: a skill in the brief without a row, a core skill missing at demo level or above, a row that is not `done`, evidence paths that do not exist, and image paths inside evidence files that do not exist.
+
+5. In the final report, paste the audit's last line and list the rows. If you stop before it passes (budget reached), say which rows are still open; do not call the game done.
+
+The script checks that evidence exists, not that it is good. Look at the screenshots yourself.
+
+## Verify the script
+
+```bash
+node --test <skill-dir>/tests/*.test.mjs
+```

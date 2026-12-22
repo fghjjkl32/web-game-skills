@@ -3,7 +3,7 @@
 Project log so interrupted work can resume. Requirements and decisions are the source of truth for v0.1.0.
 
 ## Requirements (fixed)
-- 13 skills: game-scope, web-game-playtest, game-anti-slop, asset-harmonize, game-balance-sim, korean-ui-copy, game-store-kit, game-feel, save-migration, game-performance, p2p-multiplayer, web-game-deploy, process-cleanup (skill + hook).
+- 13 skills in v0.1.0 (14 from 0.2.0, adding game-ui-ux): game-scope, web-game-playtest, game-anti-slop, asset-harmonize, game-balance-sim, korean-ui-copy, game-store-kit, game-feel, save-migration, game-performance, p2p-multiplayer, web-game-deploy, process-cleanup (skill + hook).
 - Agent-agnostic: open Agent Skills format (`skills/<name>/SKILL.md`, frontmatter `name` + `description` only). No agent-specific tool names in skill bodies; per-agent notes only where a capability differs.
 - Scripts: plain Node (22+, zero deps), POSIX shell, or Python 3 (Pillow where noted). Runnable from any terminal.
 - Claude Code plugin manifests in `.claude-plugin/` are one install path; READMEs document the others.
@@ -40,3 +40,13 @@ Project log so interrupted work can resume. Requirements and decisions are the s
 - Timber Camp: hit marks over a tree are not explained in game; input-prompt icons have no dark outline unlike the other packs; no sound; the "priciest" sim strategy stalls 9 runs after the gate (target 8 or fewer).
 - `gen` adapters tested with fake responses only, not against the real paid APIs.
 - Codex CLI and Gemini CLI eval commands are taken from their docs and source; not run yet.
+
+## 0.2.0 (unreleased, 2026-12-22)
+Reason: logs of the first A/B run (puzzle, action, growth; non-interactive, jam/demo level). Kit runs listed `game-feel` in `brief.md` but only the action run read it; only the growth run used pack art; the action run's neon-on-dark-grid look matched the run without the kit; `game-feel` demo row allowed almost no juice; no UI/UX skill.
+- [x] New skill `game-ui-ux` (14 skills now): screens, HUD, readability, intro cards, coachmark tutorial, failure reasons, goals; numbered audit -> `.web-game-skills/ui-audit.md`.
+- [x] `game-feel`: demo = every core event + sound + mute; `.web-game-skills/feel.md` with frame evidence; default-look warning.
+- [x] `game-anti-slop`: banned default looks, art must come from the chosen line, look check -> `.web-game-skills/look-check.md`.
+- [x] `game-scope`: `checklist.md`, mandatory completion audit, `scripts/audit.mjs` + tests; core four skills always on at demo+ (also non-interactive).
+- [x] Eval `game-ui-ux/demo-screens`; `game-scope/new-game-defaults` check tightened (not re-run with an agent).
+- [ ] Re-run the A/B comparison with 0.2.0 (separate task).
+

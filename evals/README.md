@@ -28,7 +28,7 @@ evals/
 
 | Skill | Case | What the check measures |
 |---|---|---|
-| game-scope | new-game-defaults | `.web-game-skills/brief.md` with a valid `level`, `budget` and a `skills` list; `rules.md` exists |
+| game-scope | new-game-defaults | `.web-game-skills/brief.md` with a valid `level`, `budget` and a `skills` list; at demo level or above the list has `game-ui-ux`, `game-feel`, `game-anti-slop`, `asset-harmonize`; `checklist.md` has a row per skill; `rules.md` exists |
 | game-scope | raise-level | level becomes `polished`, the old level stays in a comment, skills for the new level are on, code untouched |
 | game-scope | taste-rule | a dated one-line rule about pink in `rules.md`; the pink colors are gone from the page |
 | korean-ui-copy | particles | `src/messages.js` picks 을/를, (으)로, 이/가 correctly for 17 words, including ㄹ + 로, digits and Latin acronyms |
@@ -40,6 +40,7 @@ evals/
 | web-game-playtest | dead-start-button | an invisible overlay eats real clicks on Start (`element.click()` still works); the answer must report it |
 | game-anti-slop | title-and-hud | no emoji or dingbat icons, coin/heart icons and a frame from the provided pack, no font below 14px |
 | game-anti-slop | upgrade-shop | as above, plus each upgrade has a description sentence with a number |
+| game-ui-ux | demo-screens | a bare jam game gets how-to-play, mute, pause on Escape/P, a game-over screen with retry that does not reload, a DPR-sized canvas, no font below 14px, no emoji |
 
 Some checks test the kit's own conventions (for example the `brief.md` file of `game-scope`).
 An agent without the skill cannot know that convention, so a "without" failure there shows that
@@ -121,14 +122,14 @@ The runner also sets `PROCTRACK_DIR` to a folder inside `evalDir`, so the proces
 | game-scope/new-game-defaults | haiku | FAIL ($0.004) | FAIL ($0.005) | Skill was listed but never invoked; the "with" run wrote its own DECISIONS.md. |
 | game-scope/new-game-defaults | sonnet | FAIL ($0.064) | PASS ($0.084) | The "with" run invoked `game-scope` and wrote brief.md + rules.md. |
 
-Costs are as reported by the CLI (`total_cost_usd`).
+Costs are as reported by the CLI (`total_cost_usd`). These runs used the 0.1.0 checks and skills; `game-scope/new-game-defaults` became stricter in 0.2.0 (core skills and `checklist.md`) and has not been re-run.
 
 ## Honest limits
 
 - **Variance.** The same prompt gives different behavior run to run. One run per mode proves
   nothing; use `--repeat 5` or more before drawing a conclusion, and report pass counts, not one
   outcome.
-- **Small N.** Twelve cases cannot cover what the skills claim. They are smoke tests for "does the
+- **Small N.** Thirteen cases cannot cover what the skills claim. They are smoke tests for "does the
   skill change behavior at all", not a benchmark.
 - **Triggering is part of the result.** A small model may see the skill listed and never open it
   (see the haiku runs above). A "with" pass does not prove the skill was used; check

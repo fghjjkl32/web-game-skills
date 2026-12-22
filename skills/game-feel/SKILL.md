@@ -14,9 +14,35 @@ Feel is the 100 ms after an input: the frame where the hit lands, the pause, the
 | Level | Apply |
 |---|---|
 | prototype | Off. Keep the pacing guard (below) anyway. |
-| demo | Hit feedback only: hitstop + flash + one sound on the main action; mute toggle. |
-| polished | Full: every core event in the table, sound set, volume sliders, reduced motion. |
-| commercial | Full, plus frame-stepped review of every event and a settings test on low-end. |
+| demo | **Every core event in the feedback table below that the game has** (main action, hit dealt, hit taken, jump/land if any, pickup, button, reward) gets a visual + timing + sound; a mute toggle (`M` and a button on the title screen); record one event per row and write `feel.md`. |
+| polished | Demo, plus a sound set with variants, volume sliders, a screen-shake setting, reduced motion, and a frame-by-frame review of every event. |
+| commercial | Polished, plus a settings test on a low-end device and a second review by someone who did not tune it. |
+
+A demo is played by strangers; a main action with no sound and no impact frame reads as unfinished. "Demo" limits how long you tune, not which events get feedback.
+
+### The default model look is not juice
+
+Shake, glow and particles added to plain vector shapes (neon circles and triangles on a dark grid) still look like every other generated game. Feel sits on top of art: the hit flash belongs on a sprite from the art line chosen in `asset-harmonize`, and the burst uses particles that match that art. If the brief's art line is `open` or `gen` and the screen is still made of code-drawn primitives, fix the art first (`game-anti-slop`), then tune feel.
+
+## Required record: `.web-game-skills/feel.md`
+
+Write one row per core event the game has. Evidence is a recorded frame from `web-game-playtest` that shows the impact frame (or the `n/a` reason when the event does not exist in this game).
+
+```markdown
+# Feel (level: demo)
+| Event | Visual | Time | Sound | Evidence |
+|---|---|---|---|---|
+| Main action (swing) | stretch 1.15 on windup, dust puff | contact frame | swing sound, 2 variants, pitch ±5% | playtest/feel/swing-006.png |
+| Hit dealt | white flash 2 frames, knockback 6 px, number pop outBack | hitstop 60 ms | impact | playtest/feel/hit-004.png |
+| Hit taken | edge tint, shake trauma 0.3, blink 0.6 s | impact frame | low thud | playtest/feel/hurt-003.png |
+| Pickup | coin flies to counter, counter bump | on arrival | blip, pitch up on streak | playtest/feel/pickup-012.png |
+| Button | press 2 px, darker frame | pointerdown | click | playtest/feel/button-001.png |
+| Reward | 200 ms anticipation, burst, number | after anticipation | chime | playtest/feel/reward-015.png |
+| Jump / land | n/a - no jumping in this game | | | |
+Mute: M key + title button (playtest/ui-01-title.png)
+```
+
+`game-scope`'s completion audit checks that every evidence path exists.
 
 ## Helpers: `scripts/feel.mjs`
 
@@ -45,10 +71,11 @@ function frame(realDt) {
 
 ## Feedback per event
 
-Pick a few rows per event; more is not better.
+These are the core events. Every one the game has gets feedback at demo level and above; within an event, pick a few of the listed effects, more is not better.
 
 | Event | Visual | Time | Sound |
 |---|---|---|---|
+| Main action (swing, shoot, place, merge) | anticipation only if heavy, a puff/trail at the source, the object reacts on contact | input frame (or contact frame after a windup) | short action sound, 2-4 variants |
 | Hit dealt | white flash on target 1-2 frames, knockback, hitstop 40-100 ms, number pops (`outBack`) | impact frame | short impact, pitch ±5% |
 | Hit taken | screen-edge tint, small shake (trauma 0.3), brief invulnerability blink | impact frame | lower, duller than hit dealt |
 | Jump / land | stretch on takeoff, `landingSquash` on landing, dust puff | takeoff / contact frame | soft thud on land only |
@@ -95,6 +122,8 @@ Feel cannot be checked from code. With `web-game-playtest`, record the event fra
 ```json
 [{"until": "window.__game?.ready"}, {"press": "KeyJ"}, {"record": "hit", "count": 24, "every": 1}]
 ```
+
+Record one event per row of `feel.md` (`{"record": "<event>", ...}` with `--out playtest/feel/` writes `playtest/feel/<event>-NNN.png`) and put the impact frame's path in the Evidence column.
 
 Check in the frames: the impact frame has flash + hitstop (2-6 identical gameplay frames while particles/shake still move), shake is gone within ~0.5 s, squash returns to 1, the number pops once. Check `console.log` timestamps of `sfx.play` against the impact frame. Then play it for a minute at normal speed; frames show timing, not pleasantness.
 

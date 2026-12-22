@@ -4,7 +4,7 @@
 
 一套技能，专门防止编程智能体每次做浏览器游戏都犯同样的错。技能采用开放的 [Agent Skills](https://agentskills.io/specification) 格式（`skills/<name>/SKILL.md`），同一份文件可以直接用于 Claude Code、Codex CLI、Gemini CLI、Cursor 和 GitHub Copilot。
 
-共有 13 个技能，其中 `process-cleanup` 还能以智能体钩子的形式运行。每个技能都把智能体应遵守的规则和能强制执行这些规则的脚本放在一起：用无头浏览器操作游戏的试玩驱动、素材来源检查器、数值平衡模拟器、韩语助词选择工具等。
+共有 14 个技能，其中 `process-cleanup` 还能以智能体钩子的形式运行。每个技能都把智能体应遵守的规则和能强制执行这些规则的脚本放在一起：用无头浏览器操作游戏的试玩驱动、素材来源检查器、数值平衡模拟器、韩语助词选择工具等。
 
 ![用试玩脚本操作示例游戏 Timber Camp](docs/images/timber-camp-play.gif)
 
@@ -22,17 +22,20 @@
 | 智能体做完活之后，开发服务器和无头 Chrome 还在后台烧好几个小时 CPU | 忘了后台进程；而 `pkill node` 会把用户自己的进程一起杀掉 | `process-cleanup` 只记录智能体启动的 PID，也只停止这些进程 |
 | 一更新，存档就没了 | 加载失败的旧存档被直接覆盖，或者 `localStorage.clear()` 把同源下其他游戏的数据也清空了 | `save-migration` 提供带版本号、迁移和备份的存档存储 |
 | 只想要个快速原型，结果附带了几轮评审和商店宣传图，token 账单也跟着涨 | 开工前没人定好目标 | `game-scope` 一开始就询问档次、预算、要用的技能和美术路线，并记录到 `brief.md`，其他技能都会先读这个文件 |
+| `brief.md` 里列出的技能，智能体一次都没打开就报告“完成” | 只在开头选好技能，结尾没有确认它们是否真的用上 | `game-scope` 把每个技能最后必须留下的东西和证据文件写进 `checklist.md`；报告完成之前，智能体要重新读每个技能的 `SKILL.md` 并补齐证据，证据文件缺失时 `audit.mjs` 会失败 |
+| 演示版没有教程、没有暂停、没有游戏结束画面，分数只是角落里的一行小字 | 只做了规则，漏了画面流程和引导 | `game-ui-ux` 即使在演示版档次也要求：带静音的标题画面、聚光式教程、每个元素的介绍卡、看得清的 HUD、暂停、带重试的结束画面，并用编号检查清单对照截图检查 |
 
 ## 技能列表
 
 | 技能 | 作用 | 使用时机 | 产出 |
 |---|---|---|---|
-| `game-scope` | 在一个界面里询问档次（原型、演示版、打磨过的免费发布版、商业版）、token 预算、要用的技能和美术路线（code、open、gen） | 新游戏、大功能、范围或预算变化、值得保留的口味反馈 | `.web-game-skills/brief.md`、`.web-game-skills/rules.md` |
-| `game-anti-slop` | 覆盖外观、易懂程度、新手引导、成长、战斗和文案的检查清单，以及多评审角色的审查循环 | 设计初稿完成时、构建交给别人之前 | 检查清单结果、各领域 1–10 分评分及具体修改建议 |
+| `game-scope` | 在一个界面里询问档次（原型、演示版、打磨过的免费发布版、商业版）、token 预算、要用的技能和美术路线（code、open、gen），最后检查选定的技能是否都已落实 | 新游戏、大功能、范围或预算变化、值得保留的口味反馈、报告完成之前 | `.web-game-skills/brief.md`、`.web-game-skills/rules.md`、`.web-game-skills/checklist.md`、`audit.mjs` 的结果 |
+| `game-anti-slop` | 覆盖外观、易懂程度、新手引导、成长、战斗和文案的检查清单，禁用的默认外观（例如深色网格上的霓虹图形），以及多评审角色的审查循环 | 设计初稿完成时、构建交给别人之前 | 检查清单结果、`look-check.md`、各领域 1–10 分评分及具体修改建议 |
+| `game-ui-ux` | 画面流程（标题、暂停、游戏结束、通关）、在游戏世界里就能读到的 HUD、不小于 14px 的文字和按 `devicePixelRatio` 设置的画布、用素材做的 UI、每个元素的介绍卡、聚光式教程、失败原因、目标和进度 | 制作或审查 HUD、菜单、教程时；收到“不友好”的反馈时；演示版及以上交给别人之前 | 编号检查结果 `.web-game-skills/ui-audit.md` |
 | `asset-harmonize` | 选定美术路线，查找并下载开放素材包，比较风格，按调色板重新上色，记录来源 | 需要精灵图、图块、UI、图标或音效时；发布前检查许可证 | 对比图 PNG、重新上色的图片、`assets/manifest.json`、`THIRD_PARTY_NOTICES.md` |
 | `game-balance-sim` | 把经济公式抽到纯函数模块中，在无头环境下模拟 | 升级、解锁、放置类或增量类成长 | 各策略到达里程碑的时间表、卡关点列表、按目标时间调好的参数 |
 | `korean-ui-copy` | 韩语助词自动选择和 UI 文体规则（按钮用名词或“~하기”，说明文字用一句 합니다体，即正式的陈述敬语） | 编写或审查韩语 UI 文本时 | 经过 `josa()` 和 `format()` 处理的字符串、修改后的文案 |
-| `game-feel` | 顿帧、基于 trauma 值的屏幕震动、缓动、音效时机、不催促的输入节奏 | 动作没有打击感，或者震动太强让人不适 | 基于 `feel.mjs` 辅助函数实现的逐事件反馈 |
+| `game-feel` | 顿帧、基于 trauma 值的屏幕震动、缓动、音效时机、不催促的输入节奏；从演示版起，每个核心事件都要有反馈和音效，并提供静音 | 动作没有打击感，或者震动太强让人不适 | 基于 `feel.mjs` 辅助函数实现的逐事件反馈、记录帧证据的 `feel.md` |
 | `save-migration` | 带版本号的存档、迁移、备份、带前缀的键名 | 存档格式变化，或者要给已有存档的玩家发布更新 | `save.mjs` 存储，以及每个版本的测试样例 |
 | `game-performance` | 测量帧时间百分位数和卡顿，再按顺序排查常见原因 | 掉帧、启动慢、高 DPI 开销、低端设备 | `frame-probe.mjs` 的结果（p50、p95、p99、卡顿次数）、画质设置 |
 | `p2p-multiplayer` | 主机权威的 WebRTC、加入码、主机离开时的处理 | 不架游戏服务器，在浏览器之间联机 | 主机与客户端结构、双标签页和双机测试步骤 |
@@ -47,7 +50,7 @@
 
 ### 技能按需加载
 
-在 Agent Skills 中，智能体启动时只读取每个技能的 `name` 和 `description`，每个技能约 100 个 token。任务与某个 description 匹配时，智能体才读取对应的 `SKILL.md`；正文指向的 `references/` 文件只在需要时打开，`scripts/` 则直接运行而不读取。所以装上 13 个技能，在与游戏无关的工作中几乎没有开销。
+在 Agent Skills 中，智能体启动时只读取每个技能的 `name` 和 `description`，每个技能约 100 个 token。任务与某个 description 匹配时，智能体才读取对应的 `SKILL.md`；正文指向的 `references/` 文件只在需要时打开，`scripts/` 则直接运行而不读取。所以装上 14 个技能，在与游戏无关的工作中几乎没有开销。
 
 ```
 skills/web-game-playtest/
@@ -62,7 +65,7 @@ skills/web-game-playtest/
 flowchart TD
   A[game-scope<br/>档次、预算、技能、美术路线] --> B[".web-game-skills/brief.md<br/>rules.md"]
   B --> C[asset-harmonize<br/>检查路线、挑选素材、写入清单]
-  B --> D[game-anti-slop<br/>审查设计初稿]
+  B --> D[game-anti-slop · game-ui-ux<br/>审查设计初稿]
   C --> E[制作]
   D --> E
   E -.按需.-> F[game-feel · game-balance-sim · korean-ui-copy<br/>save-migration · p2p-multiplayer · game-performance]
@@ -70,7 +73,8 @@ flowchart TD
   E --> G[web-game-playtest<br/>用真实输入试玩，查看截图]
   G --> H[game-anti-slop<br/>交付前检查清单和评审循环]
   H -->|低于 8 分的领域| E
-  H --> I[web-game-deploy]
+  H --> K[game-scope<br/>完成前检查：checklist.md、audit.mjs]
+  K --> I[web-game-deploy]
   I --> J[game-store-kit]
   P[process-cleanup<br/>整个会话记录 PID，结束时清理] -.-> G
 ```
@@ -196,7 +200,7 @@ bash ../../skills/process-cleanup/scripts/cleanup.sh   # 只停止上面启动�
 ## 仓库结构
 
 ```
-skills/<name>/          13 个技能（SKILL.md、references/、scripts/、tests/）
+skills/<name>/          14 个技能（SKILL.md、references/、scripts/、tests/）
 hooks/hooks.json        Claude Code 插件用的 process-cleanup 钩子
 .claude-plugin/         Claude Code 插件与插件市场清单
 AGENTS.md               告诉智能体什么场景用哪个技能
@@ -229,12 +233,12 @@ bash tools/privacy-check.sh
 - 这些规则来自一个人对智能体所做游戏的反馈。如果你的口味不同，就在 `.web-game-skills/rules.md` 里写自己的规则，它们优先于工具包的默认设置。
 - 智能体可能跳过指令。小模型有时明明在列表里看到了某个技能，却始终没有打开它（结果见 [evals/README.md](evals/README.md)）。
 - 读取并遵循技能需要消耗 token。在 `game-scope` 里调低档次和预算，可以减少评审轮次和截图数量。
-- 评测用例共 12 个，其中只有 4 个用 Claude Code 跑过，每种模式一到两次。它们只能说明技能是否改变了智能体的行为，不是质量基准测试。
+- 评测用例共 13 个，其中只有 4 个用 Claude Code 跑过，每种模式一到两次。它们只能说明技能是否改变了智能体的行为，不是质量基准测试。
 - `gen` 适配器是照着官方文档写的，并用模拟响应测试过，但还没有调用过真实的付费 API。
 
 ## 路线图
 
-- **盲测 A/B 质量对比**：用相同的提示词，分别在使用和不使用本工具包的情况下制作解谜、动作和成长类游戏，请不知道哪个是哪个的人来玩并比较。无论结果如何，都会在本 README 中公布。
+- **盲测 A/B 质量对比**：用相同的提示词，分别在使用和不使用本工具包的情况下制作解谜、动作和成长类游戏，请不知道哪个是哪个的人来玩并比较。无论结果如何，都会在本 README 中公布。第一次非盲测的运行只用来找出工具包的缺口（即 0.2.0 的改动），盲测对比还没有做。
 - 增加评测用例，并增加每个用例的运行次数。
 - 在更多智能体上实际运行评测执行器（目前只跑过 Claude Code）。
 

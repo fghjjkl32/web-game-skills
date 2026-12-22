@@ -4,7 +4,7 @@
 
 Skills que evitan que los agentes de programación cometan los mismos errores cada vez que crean un juego para navegador. Usan el formato abierto [Agent Skills](https://agentskills.io/specification) (`skills/<name>/SKILL.md`), así que los mismos archivos funcionan en Claude Code, Codex CLI, Gemini CLI, Cursor y GitHub Copilot.
 
-Hay 13 skills, y una de ellas, `process-cleanup`, también funciona como hook del agente. Cada skill combina las reglas que el agente debe seguir con scripts que permiten hacerlas cumplir: un driver que juega en un navegador headless, un verificador de procedencia de recursos, un simulador de equilibrio, un selector de partículas del coreano y más.
+Hay 14 skills, y una de ellas, `process-cleanup`, también funciona como hook del agente. Cada skill combina las reglas que el agente debe seguir con scripts que permiten hacerlas cumplir: un driver que juega en un navegador headless, un verificador de procedencia de recursos, un simulador de equilibrio, un selector de partículas del coreano y más.
 
 ![El juego de ejemplo Timber Camp, controlado por el script de prueba de juego](docs/images/timber-camp-play.gif)
 
@@ -22,17 +22,20 @@ Si le pides a un agente que «haga un juego», muchas veces obtienes algo que fu
 | Los servidores de desarrollo y Chrome headless siguen consumiendo CPU durante horas después de que el agente termina | Se olvidan los procesos en segundo plano, y `pkill node` se lleva por delante los procesos del propio usuario | `process-cleanup` registra solo los PID que inició el agente y detiene solo esos |
 | Las partidas guardadas desaparecen tras una actualización | Se sobrescribe una partida antigua que no se pudo cargar, o `localStorage.clear()` borra otros juegos del mismo origen | `save-migration` ofrece un almacenamiento versionado con migraciones y copias de seguridad |
 | Querías un prototipo rápido y te llegaron rondas de crítica e imágenes para la tienda, además de la factura de tokens | Nadie fijó el objetivo antes de empezar | `game-scope` pregunta desde el principio el nivel, el presupuesto, las skills y la línea de arte, y lo guarda en `brief.md`, que todas las demás skills leen primero |
+| El brief menciona skills que el agente nunca abre antes de decir «terminado» | Las skills se eligen al principio y nada comprueba al final que se aplicaron | `game-scope` escribe `checklist.md` con lo que cada skill debe dejar hecho y dónde está la prueba; antes de dar el trabajo por terminado, el agente vuelve a leer el `SKILL.md` de cada skill y completa las pruebas, y `audit.mjs` falla si falta algún archivo de prueba |
+| Una demo sin tutorial, sin pausa, sin pantalla de fin de partida y con la puntuación en letra pequeña en una esquina | Se programan las reglas y se olvidan el flujo de pantallas y la guía | `game-ui-ux` exige, incluso en nivel demo, una pantalla de título con silencio, un tutorial con coachmarks, una tarjeta de presentación por elemento, un HUD legible, pausa y pantallas finales con reintento, y lo revisa sobre capturas con una lista numerada |
 
 ## Las skills
 
 | Skill | Función | Cuándo se usa | Resultado |
 |---|---|---|---|
-| `game-scope` | Pregunta en una sola pantalla el nivel (prototipo, demo, versión gratuita pulida, comercial), el presupuesto de tokens, las skills que se usarán y la línea de arte (code, open, gen) | Un juego nuevo, una función grande, un cambio de alcance o de presupuesto, comentarios sobre gustos que valga la pena conservar | `.web-game-skills/brief.md`, `.web-game-skills/rules.md` |
-| `game-anti-slop` | Checklist de aspecto, comprensión, onboarding, progresión, combate y textos, más un ciclo de revisión con varios críticos | Cuando el diseño está en borrador y antes de pasarle una build a una persona | Resultados de la checklist, puntuación de 1 a 10 por área con correcciones concretas |
+| `game-scope` | Pregunta en una sola pantalla el nivel (prototipo, demo, versión gratuita pulida, comercial), el presupuesto de tokens, las skills que se usarán y la línea de arte (code, open, gen); al final, comprueba que se aplicaron todas las skills elegidas | Un juego nuevo, una función grande, un cambio de alcance o de presupuesto, comentarios sobre gustos que valga la pena conservar, justo antes de dar un juego por terminado | `.web-game-skills/brief.md`, `.web-game-skills/rules.md`, `.web-game-skills/checklist.md`, el resultado de `audit.mjs` |
+| `game-anti-slop` | Checklist de aspecto, comprensión, onboarding, progresión, combate y textos, aspectos por defecto prohibidos (como figuras de neón sobre una cuadrícula oscura), más un ciclo de revisión con varios críticos | Cuando el diseño está en borrador y antes de pasarle una build a una persona | Resultados de la checklist, `look-check.md`, puntuación de 1 a 10 por área con correcciones concretas |
+| `game-ui-ux` | Flujo de pantallas (título, pausa, fin de partida, nivel superado), un HUD legible dentro del mundo, texto de 14 px o más en un canvas ajustado a `devicePixelRatio`, interfaz hecha con los recursos gráficos, una tarjeta de presentación por elemento, tutorial con coachmarks, motivos de fallo, objetivos y progreso | Al crear o revisar el HUD, los menús o el tutorial; comentarios de que el juego es «poco amable»; antes de pasar una demo o algo mayor a una persona | Revisión numerada en `.web-game-skills/ui-audit.md` |
 | `asset-harmonize` | Elige la línea de arte, busca y descarga paquetes abiertos, compara su estilo, los recolorea según la paleta y registra su procedencia | Cuando se necesitan sprites, tiles, interfaz, iconos o sonidos; revisión de licencias antes del lanzamiento | Hoja comparativa en PNG, imágenes recoloreadas, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
 | `game-balance-sim` | Lleva las fórmulas de la economía a un módulo puro y las simula en modo headless | Mejoras, desbloqueos, progresión idle o incremental | Tabla de tiempo hasta cada hito por estrategia, lista de atascos, parámetros ajustados a un tiempo objetivo |
 | `korean-ui-copy` | Partículas del coreano automáticas y reglas de tono para la interfaz (los botones son sustantivos o «~하기»; las descripciones, una sola frase en 합니다체, el registro formal) | Al escribir o revisar textos de interfaz en coreano | Cadenas que pasan por `josa()` y `format()`, textos corregidos |
-| `game-feel` | Hitstop, sacudida de pantalla basada en trauma, easing, sincronización del sonido y un ritmo de entrada sin prisas | Las acciones se sienten planas, o la sacudida es tan fuerte que resulta desagradable | Respuesta por evento construida con los helpers de `feel.mjs` |
+| `game-feel` | Hitstop, sacudida de pantalla basada en trauma, easing, sincronización del sonido y un ritmo de entrada sin prisas; desde el nivel demo, respuesta y sonido para cada evento principal, con opción de silencio | Las acciones se sienten planas, o la sacudida es tan fuerte que resulta desagradable | Respuesta por evento construida con los helpers de `feel.mjs`, `feel.md` con fotogramas como prueba |
 | `save-migration` | Partidas guardadas versionadas, migraciones, copias de seguridad, claves con prefijo | Cambia el formato de guardado, o se publica una actualización para gente que ya tiene partidas | El almacenamiento `save.mjs` y un fixture de prueba por versión |
 | `game-performance` | Mide percentiles del tiempo de fotograma y los tirones, y luego revisa en orden las causas habituales | Caídas de fotogramas, arranque lento, coste en pantallas de alta densidad, dispositivos de gama baja | Resultados de `frame-probe.mjs` (p50, p95, p99, número de tirones), opciones de calidad |
 | `p2p-multiplayer` | WebRTC con autoridad del anfitrión, códigos para unirse, gestión de un anfitrión que se va | Juego en línea entre navegadores sin servidor de juego | Estructura de anfitrión y cliente, pasos de prueba con dos pestañas y con dos equipos |
@@ -47,7 +50,7 @@ Si le pides a un agente que «haga un juego», muchas veces obtienes algo que fu
 
 ### Las skills se cargan solo cuando hacen falta
 
-Con Agent Skills, el agente lee al arrancar solo el `name` y la `description` de cada skill, unos 100 tokens por skill. Cuando una tarea coincide con una descripción, lee ese `SKILL.md`; abre los archivos de `references/` a los que apunta el cuerpo solo si los necesita, y ejecuta los `scripts/` sin leerlos. Por eso, tener instaladas trece skills no cuesta casi nada en trabajos que no tienen que ver con juegos.
+Con Agent Skills, el agente lee al arrancar solo el `name` y la `description` de cada skill, unos 100 tokens por skill. Cuando una tarea coincide con una descripción, lee ese `SKILL.md`; abre los archivos de `references/` a los que apunta el cuerpo solo si los necesita, y ejecuta los `scripts/` sin leerlos. Por eso, tener instaladas catorce skills no cuesta casi nada en trabajos que no tienen que ver con juegos.
 
 ```
 skills/web-game-playtest/
@@ -62,7 +65,7 @@ skills/web-game-playtest/
 flowchart TD
   A[game-scope<br/>nivel, presupuesto, skills, línea de arte] --> B[".web-game-skills/brief.md<br/>rules.md"]
   B --> C[asset-harmonize<br/>revisar líneas, elegir recursos, escribir el manifiesto]
-  B --> D[game-anti-slop<br/>revisar el borrador de diseño]
+  B --> D[game-anti-slop · game-ui-ux<br/>revisar el borrador de diseño]
   C --> E[Desarrollo]
   D --> E
   E -.según haga falta.-> F[game-feel · game-balance-sim · korean-ui-copy<br/>save-migration · p2p-multiplayer · game-performance]
@@ -70,7 +73,8 @@ flowchart TD
   E --> G[web-game-playtest<br/>jugar con entradas reales, revisar las capturas]
   G --> H[game-anti-slop<br/>checklist previa a la entrega y ciclo de críticos]
   H -->|áreas por debajo de 8| E
-  H --> I[web-game-deploy]
+  H --> K[game-scope<br/>revisión final: checklist.md, audit.mjs]
+  K --> I[web-game-deploy]
   I --> J[game-store-kit]
   P[process-cleanup<br/>registra PID durante toda la sesión y limpia al final] -.-> G
 ```
@@ -196,7 +200,7 @@ bash ../../skills/process-cleanup/scripts/cleanup.sh   # detiene solo el servido
 ## Estructura del repositorio
 
 ```
-skills/<name>/          13 skills: SKILL.md, references/, scripts/, tests/
+skills/<name>/          14 skills: SKILL.md, references/, scripts/, tests/
 hooks/hooks.json        hook de process-cleanup para el plugin de Claude Code
 .claude-plugin/         manifiestos del plugin y del marketplace de Claude Code
 AGENTS.md               indica a los agentes qué skill usar en cada caso
@@ -229,12 +233,12 @@ bash tools/privacy-check.sh
 - Las reglas salen de los comentarios de una sola persona sobre juegos creados por agentes. Si tus gustos son otros, escribe tus propias reglas en `.web-game-skills/rules.md`; tienen prioridad sobre los valores por defecto del kit.
 - Los agentes pueden saltarse instrucciones. Algunos modelos pequeños vieron una skill en la lista y nunca la abrieron (consulta los resultados en [evals/README.md](evals/README.md)).
 - Leer y seguir las skills consume tokens. Bajar el nivel y el presupuesto en `game-scope` reduce las rondas de crítica y las capturas.
-- Hay 12 casos de evaluación, y solo 4 se han ejecutado con Claude Code, una o dos veces por modo. Muestran si una skill cambia el comportamiento del agente; no son un benchmark de calidad.
+- Hay 13 casos de evaluación, y solo 4 se han ejecutado con Claude Code, una o dos veces por modo. Muestran si una skill cambia el comportamiento del agente; no son un benchmark de calidad.
 - Los adaptadores de `gen` se escribieron a partir de la documentación oficial y se probaron con respuestas simuladas, pero todavía no se han llamado contra las API de pago reales.
 
 ## Hoja de ruta
 
-- **Prueba de calidad A/B a ciegas**: crear juegos de puzles, de acción y de progresión a partir de las mismas instrucciones, con y sin el kit, y pedir a personas que no sepan cuál es cuál que los jueguen y los comparen. Los resultados se publicarán en este README, sea cual sea el resultado.
+- **Prueba de calidad A/B a ciegas**: crear juegos de puzles, de acción y de progresión a partir de las mismas instrucciones, con y sin el kit, y pedir a personas que no sepan cuál es cuál que los jueguen y los comparen. Los resultados se publicarán en este README, sea cual sea el resultado. Una primera ejecución, no ciega, solo sirvió para encontrar huecos en el kit (los cambios de la 0.2.0); la comparación a ciegas aún no se ha hecho.
 - Más casos de evaluación y más ejecuciones por caso.
 - Ejecutar de verdad el runner de evaluaciones en más agentes (hasta ahora solo se ha ejecutado en Claude Code).
 
