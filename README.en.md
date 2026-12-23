@@ -51,7 +51,7 @@ Ask an agent to "make a game" and you often get something that runs but feels of
 
 ### Skills load only when needed
 
-With Agent Skills, an agent reads just each skill's `name` and `description` at start-up, about 100 tokens per skill. When a task matches a description, the agent reads that `SKILL.md`; it opens the `references/` files the body points to only if it needs them, and it runs `scripts/` without reading them. Fourteen installed skills therefore cost almost nothing on work that has nothing to do with games.
+With Agent Skills, an agent reads just each skill's `name` and `description` at start-up, about 100 tokens per skill. When a task matches a description, the agent reads that `SKILL.md`; it opens the `references/` files the body points to only if it needs them, and it runs `scripts/` without reading them. Fifteen installed skills therefore cost almost nothing on work that has nothing to do with games.
 
 ```
 skills/web-game-playtest/
