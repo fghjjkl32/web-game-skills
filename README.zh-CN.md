@@ -4,7 +4,7 @@
 
 一套技能，专门防止编程智能体每次做浏览器游戏都犯同样的错。技能采用开放的 [Agent Skills](https://agentskills.io/specification) 格式（`skills/<name>/SKILL.md`），同一份文件可以直接用于 Claude Code、Codex CLI、Gemini CLI、Cursor 和 GitHub Copilot。
 
-共有 14 个技能，其中 `process-cleanup` 还能以智能体钩子的形式运行。每个技能都把智能体应遵守的规则和能强制执行这些规则的脚本放在一起：用无头浏览器操作游戏的试玩驱动、素材来源检查器、数值平衡模拟器、韩语助词选择工具等。
+共有 15 个技能，其中 `process-cleanup` 还能以智能体钩子的形式运行。每个技能都把智能体应遵守的规则和能强制执行这些规则的脚本放在一起：用无头浏览器操作游戏的试玩驱动、素材来源检查器、数值平衡模拟器、韩语助词选择工具等。
 
 ![用试玩脚本操作示例游戏 Timber Camp](docs/images/timber-camp-play.gif)
 
@@ -30,6 +30,7 @@
 | 技能 | 作用 | 使用时机 | 产出 |
 |---|---|---|---|
 | `game-scope` | 在一个界面里询问档次（原型、演示版、打磨过的免费发布版、商业版）、token 预算、要用的技能和美术路线（code、open、gen），最后检查选定的技能是否都已落实 | 新游戏、大功能、范围或预算变化、值得保留的口味反馈、报告完成之前 | `.web-game-skills/brief.md`、`.web-game-skills/rules.md`、`.web-game-skills/checklist.md`、`audit.mjs` 的结果 |
+| `game-core-fun` | 在制作美术之前，只用简单图形做出两三个核心操作候选，用机器人检查“无脑连点是否同样有效”，然后停下来让人试玩并选出一个 | 开始新游戏或新的战斗、解谜、成长系统时；收到“无聊”的反馈时 | 简单图形原型、`bot-check.mjs` 结果、`.web-game-skills/core-fun.md` |
 | `game-anti-slop` | 覆盖外观、易懂程度、新手引导、成长、战斗和文案的检查清单，禁用的默认外观（例如深色网格上的霓虹图形），以及多评审角色的审查循环 | 设计初稿完成时、构建交给别人之前 | 检查清单结果、`look-check.md`、各领域 1–10 分评分及具体修改建议 |
 | `game-ui-ux` | 画面流程（标题、暂停、游戏结束、通关）、在游戏世界里就能读到的 HUD、不小于 14px 的文字和按 `devicePixelRatio` 设置的画布、用素材做的 UI、每个元素的介绍卡、聚光式教程、失败原因、目标和进度 | 制作或审查 HUD、菜单、教程时；收到“不友好”的反馈时；演示版及以上交给别人之前 | 编号检查结果 `.web-game-skills/ui-audit.md` |
 | `asset-harmonize` | 选定美术路线，查找并下载开放素材包，比较风格，按调色板重新上色，记录来源 | 需要精灵图、图块、UI、图标或音效时；发布前检查许可证 | 对比图 PNG、重新上色的图片、`assets/manifest.json`、`THIRD_PARTY_NOTICES.md` |
@@ -50,7 +51,7 @@
 
 ### 技能按需加载
 
-在 Agent Skills 中，智能体启动时只读取每个技能的 `name` 和 `description`，每个技能约 100 个 token。任务与某个 description 匹配时，智能体才读取对应的 `SKILL.md`；正文指向的 `references/` 文件只在需要时打开，`scripts/` 则直接运行而不读取。所以装上 14 个技能，在与游戏无关的工作中几乎没有开销。
+在 Agent Skills 中，智能体启动时只读取每个技能的 `name` 和 `description`，每个技能约 100 个 token。任务与某个 description 匹配时，智能体才读取对应的 `SKILL.md`；正文指向的 `references/` 文件只在需要时打开，`scripts/` 则直接运行而不读取。所以装上 15 个技能，在与游戏无关的工作中几乎没有开销。
 
 ```
 skills/web-game-playtest/
@@ -64,8 +65,9 @@ skills/web-game-playtest/
 ```mermaid
 flowchart TD
   A[game-scope<br/>档次、预算、技能、美术路线] --> B[".web-game-skills/brief.md<br/>rules.md"]
-  B --> C[asset-harmonize<br/>检查路线、挑选素材、写入清单]
-  B --> D[game-anti-slop · game-ui-ux<br/>审查设计初稿]
+  B --> N[game-core-fun<br/>比较图形原型，由人选择]
+  N --> C[asset-harmonize<br/>检查路线、挑选素材、写入清单]
+  N --> D[game-anti-slop · game-ui-ux<br/>审查设计初稿]
   C --> E[制作]
   D --> E
   E -.按需.-> F[game-feel · game-balance-sim · korean-ui-copy<br/>save-migration · p2p-multiplayer · game-performance]
@@ -198,7 +200,7 @@ bash ../../skills/process-cleanup/scripts/cleanup.sh   # 只停止上面启动�
 ## 仓库结构
 
 ```
-skills/<name>/          14 个技能（SKILL.md、references/、scripts/、tests/）
+skills/<name>/          15 个技能（SKILL.md、references/、scripts/、tests/）
 hooks/hooks.json        Claude Code 插件用的 process-cleanup 钩子
 .claude-plugin/         Claude Code 插件与插件市场清单
 AGENTS.md               告诉智能体什么场景用哪个技能

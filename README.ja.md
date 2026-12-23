@@ -4,7 +4,7 @@
 
 コーディングエージェントがブラウザゲームを作るたびに繰り返す失敗を防ぐためのスキル集です。オープンな [Agent Skills](https://agentskills.io/specification) 形式（`skills/<name>/SKILL.md`）で書かれているので、同じファイルを Claude Code、Codex CLI、Gemini CLI、Cursor、GitHub Copilot でそのまま使えます。
 
-スキルは全部で 14 個あり、そのうち `process-cleanup` はエージェントのフックとしても動きます。各スキルは、エージェントが守るべきルールと、そのルールを実際に強制するためのスクリプトがセットになっています。ヘッドレスブラウザでゲームを操作するプレイドライバー、アセットの出所チェッカー、バランスシミュレーター、韓国語の助詞選択ツールなどです。
+スキルは全部で 15 個あり、そのうち `process-cleanup` はエージェントのフックとしても動きます。各スキルは、エージェントが守るべきルールと、そのルールを実際に強制するためのスクリプトがセットになっています。ヘッドレスブラウザでゲームを操作するプレイドライバー、アセットの出所チェッカー、バランスシミュレーター、韓国語の助詞選択ツールなどです。
 
 ![プレイテストスクリプトで操作している例題ゲーム Timber Camp](docs/images/timber-camp-play.gif)
 
@@ -30,6 +30,7 @@
 | スキル | 役割 | 使う場面 | 成果物 |
 |---|---|---|---|
 | `game-scope` | レベル（プロトタイプ、デモ、作り込んだ無料公開版、商用）、トークン予算、使うスキル、アートの系統（code、open、gen）を 1 画面で尋ね、最後に選んだスキルがすべて適用されたかを点検する | 新しいゲーム、大きな機能追加、スコープや予算の変更、残しておくべき好みのフィードバック、完了を報告する直前 | `.web-game-skills/brief.md`、`.web-game-skills/rules.md`、`.web-game-skills/checklist.md`、`audit.mjs` の結果 |
+| `game-core-fun` | 絵を作る前に、中心となる操作の候補を 2〜3 個、図形だけで作ります。何も考えない連打でも通用しないかをボットで調べ、そのあと人が遊んで 1 つを選びます | 新しいゲームや、戦闘・パズル・成長の新しい仕組みを始めるとき、「退屈」という指摘があるとき | 図形だけの試作、`bot-check.mjs` の結果、`.web-game-skills/core-fun.md` |
 | `game-anti-slop` | 見た目・わかりやすさ・オンボーディング・成長・戦闘・文言のチェックリスト、禁止するありがちな見た目（暗いグリッド上のネオン図形など）、複数の批評役によるレビューループ | デザイン案ができたとき、ビルドを人に渡す前 | チェックリストの結果、`look-check.md`、分野ごとの 1〜10 点の採点と具体的な修正案 |
 | `game-ui-ux` | 画面の流れ（タイトル、ポーズ、ゲームオーバー、クリア）、ゲーム世界の中で読める HUD、14px 以上の文字と `devicePixelRatio` に合わせたキャンバス、アセットで作る UI、要素ごとの紹介カード、コーチマーク式チュートリアル、失敗の理由、目標と進み具合 | HUD・メニュー・チュートリアルを作る・見直すとき、「不親切」という指摘、デモ以上を人に渡す前 | 番号付きの点検結果 `.web-game-skills/ui-audit.md` |
 | `asset-harmonize` | アートの系統を決め、オープンなパックを探してダウンロードし、テイストを比較し、パレットに合わせて再着色し、出所を記録する | スプライト・タイル・UI・アイコン・サウンドが必要なとき、リリース前のライセンス確認 | 比較シートの PNG、再着色した画像、`assets/manifest.json`、`THIRD_PARTY_NOTICES.md` |
@@ -50,7 +51,7 @@
 
 ### スキルは必要なときだけ読み込まれる
 
-Agent Skills では、エージェントは起動時に各スキルの `name` と `description` だけを読みます。1 スキルあたり 100 トークン程度です。タスクが description に合ったときに初めてその `SKILL.md` を読み、本文が指している `references/` のファイルは必要な場合にだけ開き、`scripts/` は中身を読まずに実行します。そのため、14 個のスキルを入れておいても、ゲームと関係のない作業ではほとんどコストがかかりません。
+Agent Skills では、エージェントは起動時に各スキルの `name` と `description` だけを読みます。1 スキルあたり 100 トークン程度です。タスクが description に合ったときに初めてその `SKILL.md` を読み、本文が指している `references/` のファイルは必要な場合にだけ開き、`scripts/` は中身を読まずに実行します。そのため、15 個のスキルを入れておいても、ゲームと関係のない作業ではほとんどコストがかかりません。
 
 ```
 skills/web-game-playtest/
@@ -64,8 +65,9 @@ skills/web-game-playtest/
 ```mermaid
 flowchart TD
   A[game-scope<br/>レベル・予算・スキル・アートの系統] --> B[".web-game-skills/brief.md<br/>rules.md"]
-  B --> C[asset-harmonize<br/>系統の確認・アセット選定・マニフェスト作成]
-  B --> D[game-anti-slop · game-ui-ux<br/>デザイン案のレビュー]
+  B --> N[game-core-fun<br/>図形の試作を比べ、人が選ぶ]
+  N --> C[asset-harmonize<br/>系統の確認・アセット選定・マニフェスト作成]
+  N --> D[game-anti-slop · game-ui-ux<br/>デザイン案のレビュー]
   C --> E[制作]
   D --> E
   E -.必要に応じて.-> F[game-feel · game-balance-sim · korean-ui-copy<br/>save-migration · p2p-multiplayer · game-performance]
@@ -198,7 +200,7 @@ bash ../../skills/process-cleanup/scripts/cleanup.sh   # 上で起動したサ�
 ## リポジトリの構成
 
 ```
-skills/<name>/          スキル 14 個（SKILL.md, references/, scripts/, tests/）
+skills/<name>/          スキル 15 個（SKILL.md, references/, scripts/, tests/）
 hooks/hooks.json        Claude Code プラグイン用の process-cleanup フック
 .claude-plugin/         Claude Code のプラグインとマーケットプレイスのマニフェスト
 AGENTS.md               どの場面でどのスキルを使うかをエージェントに伝える案内

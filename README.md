@@ -4,7 +4,7 @@
 
 코딩 에이전트가 브라우저 게임을 만들 때 반복해서 저지르는 실수를 막기 위한 스킬 모음입니다. 열린 [Agent Skills](https://agentskills.io/specification) 형식(`skills/<이름>/SKILL.md`)으로 작성했기 때문에 Claude Code, Codex CLI, Gemini CLI, Cursor, GitHub Copilot에서 같은 파일을 그대로 씁니다.
 
-스킬은 14개이고, 그중 `process-cleanup`은 에이전트 훅으로도 동작합니다. 각 스킬에는 에이전트가 따라야 할 규칙과, 규칙을 실제로 지키게 만드는 스크립트(헤드리스 브라우저 플레이 드라이버, 에셋 출처 검사기, 밸런스 시뮬레이터, 한국어 조사 처리기 등)가 들어 있습니다.
+스킬은 15개이고, 그중 `process-cleanup`은 에이전트 훅으로도 동작합니다. 각 스킬에는 에이전트가 따라야 할 규칙과, 규칙을 실제로 지키게 만드는 스크립트(헤드리스 브라우저 플레이 드라이버, 에셋 출처 검사기, 밸런스 시뮬레이터, 한국어 조사 처리기 등)가 들어 있습니다.
 
 ![예제 게임 Timber Camp를 플레이테스트 드라이버로 진행한 장면](docs/images/timber-camp-play.gif)
 
@@ -30,6 +30,7 @@
 | 스킬 | 역할 | 언제 쓰나요 | 결과물 |
 |---|---|---|---|
 | `game-scope` | 시작할 때 수준(프로토타입·데모·완성도 있는 무료 공개·상용), 토큰 예산, 사용할 스킬, 그림 방식(code·open·gen)을 한 화면에서 묻고, 끝날 때 고른 스킬이 모두 적용되었는지 점검합니다 | 새 게임, 큰 기능 추가, 범위나 예산 변경, 오래 유지할 취향 피드백, 완료 보고 직전 | `.web-game-skills/brief.md`, `.web-game-skills/rules.md`, `.web-game-skills/checklist.md`, 완료 전 점검(`audit.mjs`) 결과 |
+| `game-core-fun` | 그림을 그리기 전에 핵심 조작 후보 2~3개를 도형만으로 만들고, 봇으로 '생각 없이 연타해도 통하는지' 검사한 뒤, 사람이 해 보고 하나를 고르게 합니다 | 새 게임이나 새 전투·퍼즐·성장 방식을 시작할 때, "지루하다"는 피드백이 있을 때 | 도형 시제품, `bot-check.mjs` 결과, `.web-game-skills/core-fun.md` |
 | `game-anti-slop` | 겉모습, 이해도, 온보딩, 성장, 전투, 문구를 점검하는 체크리스트, 금지하는 기본 겉모습(어두운 격자 위의 네온 도형 등), 그리고 여러 비평가가 분야별로 점수를 매기고 고치기를 반복하는 검토 | 설계 초안을 잡을 때와 사람에게 넘기기 전 | 체크리스트 결과, `look-check.md`, 분야별 1~10점 비평과 수정 목록 |
 | `game-ui-ux` | 화면 흐름(시작·일시정지·게임 오버·클리어), 세계 안에서 읽히는 HUD, 14px 이상 글자와 `devicePixelRatio`에 맞춘 캔버스, 에셋으로 만든 UI, 요소마다 소개 카드, 코치마크 튜토리얼, 실패 이유, 목표와 진행도 | HUD·메뉴·튜토리얼을 만들거나 검토할 때, "불친절하다"는 피드백, 데모 이상을 사람에게 넘기기 전 | 번호 매긴 점검 결과 `.web-game-skills/ui-audit.md` |
 | `asset-harmonize` | 그림 방식 선택, 공개 에셋 찾기와 내려받기, 외곽선·채도·크기 비교, 팔레트 재채색, 출처 기록 | 스프라이트·타일·UI·아이콘·소리가 필요할 때, 출시 전 라이선스 확인 | 비교 시트 PNG, 재채색한 이미지, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
@@ -50,7 +51,7 @@
 
 ### 스킬을 필요할 때만 읽습니다
 
-Agent Skills 형식에서 에이전트는 시작할 때 각 스킬의 `name`과 `description`만 읽습니다. 스킬 하나에 100토큰 안팎입니다. 작업이 설명에 맞으면 그때 `SKILL.md` 본문을 읽고, 본문이 가리키는 `references/` 문서는 더 필요할 때만 열며, `scripts/`는 읽지 않고 실행만 합니다. 그래서 스킬이 14개 설치되어 있어도 게임과 상관없는 작업에서는 비용이 거의 들지 않습니다.
+Agent Skills 형식에서 에이전트는 시작할 때 각 스킬의 `name`과 `description`만 읽습니다. 스킬 하나에 100토큰 안팎입니다. 작업이 설명에 맞으면 그때 `SKILL.md` 본문을 읽고, 본문이 가리키는 `references/` 문서는 더 필요할 때만 열며, `scripts/`는 읽지 않고 실행만 합니다. 그래서 스킬이 15개 설치되어 있어도 게임과 상관없는 작업에서는 비용이 거의 들지 않습니다.
 
 ```
 skills/web-game-playtest/
@@ -64,8 +65,9 @@ skills/web-game-playtest/
 ```mermaid
 flowchart TD
   A[game-scope<br/>수준·예산·스킬·그림 방식 질문] --> B[".web-game-skills/brief.md<br/>rules.md"]
-  B --> C[asset-harmonize<br/>그림 방식 확인, 에셋 선택, manifest 기록]
-  B --> D[game-anti-slop · game-ui-ux<br/>설계 초안 점검]
+  B --> N[game-core-fun<br/>도형 시제품 비교, 사람이 선택]
+  N --> C[asset-harmonize<br/>그림 방식 확인, 에셋 선택, manifest 기록]
+  N --> D[game-anti-slop · game-ui-ux<br/>설계 초안 점검]
   C --> E[구현]
   D --> E
   E -.필요할 때.-> F[game-feel · game-balance-sim · korean-ui-copy<br/>save-migration · p2p-multiplayer · game-performance]
@@ -198,7 +200,7 @@ bash ../../skills/process-cleanup/scripts/cleanup.sh   # 위에서 띄운 서버
 ## 저장소 구조
 
 ```
-skills/<이름>/          스킬 14개. SKILL.md, references/, scripts/, tests/
+skills/<이름>/          스킬 15개. SKILL.md, references/, scripts/, tests/
 hooks/hooks.json        Claude Code 플러그인용 process-cleanup 훅
 .claude-plugin/         Claude Code 플러그인과 마켓플레이스 매니페스트
 AGENTS.md               어떤 상황에 어떤 스킬을 쓰는지 에이전트에게 알려 주는 안내

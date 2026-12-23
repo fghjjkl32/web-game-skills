@@ -20,7 +20,7 @@ These are what a model draws when nothing tells it otherwise. A game that looks 
 | Neon vector arcade | Glowing (`shadowBlur`, additive) circles, triangles and lines on a near-black background with a faint grid or star field; HUD in thin sans-serif or monospace in a corner |
 | Flat dashboard | Rounded grey or white cards, system font, pastel accent, a row of identical buttons; the game is a form |
 | Gradient blob | Purple-blue or teal-pink gradients, blurred circles behind glassy panels, emoji or dingbat icons |
-| Placeholder geometry | Characters and enemies as plain coloured squares or circles with a letter or face drawn on, a solid-colour floor |
+| Placeholder geometry (fine only in the throwaway prototypes of `game-core-fun`) | Characters and enemies as plain coloured squares or circles with a letter or face drawn on, a solid-colour floor |
 | Terminal | Green or amber monospace text on black as the whole presentation |
 
 Where the art comes from:
@@ -83,9 +83,7 @@ If a banned look matches, or characters/enemies/background are code-drawn while 
 - [ ] Balance checked with `game-balance-sim`: no long stalls, first unlock within minutes.
 
 ### Combat and pacing
-- [ ] Each weapon/character has a different *action*, not just different numbers.
-- [ ] The player has something to do on the opponent's turn.
-- [ ] There is something to save up and unleash.
+- [ ] The core action passed `game-core-fun`: a real decision, something to save up, tools that act differently, something to do on the opponent's turn.
 - [ ] No fast gauges, no chained timed inputs, no time pressure in the first sessions. One timing input per turn, slow first. The first fights are winnable.
 
 ### Copy

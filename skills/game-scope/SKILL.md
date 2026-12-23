@@ -9,7 +9,7 @@ How far to take a game decides everything else: a two-hour prototype does not ne
 
 ## 1. Ask (one screen, defaults marked)
 
-Ask in the user's language. Present all questions together; accept "use defaults" (e.g. "기본값으로 진행") as one answer. If the agent cannot ask interactively (a headless run, or the user said not to wait), take the defaults below, say so, and record them. Defaults include the skill set from the table in section 3 for the level, which at demo and above always contains `game-ui-ux`, `game-feel`, `game-anti-slop` and `asset-harmonize`; "pick sensible defaults" never means dropping them.
+Ask in the user's language. Present all questions together; accept "use defaults" (e.g. "기본값으로 진행") as one answer. If the agent cannot ask interactively (a headless run, or the user said not to wait), take the defaults below, say so, and record them. Defaults include the skill set from the table in section 3 for the level, which at demo and above always contains `game-ui-ux`, `game-feel`, `game-anti-slop` and `asset-harmonize`, plus `game-core-fun` for a new game; "pick sensible defaults" never means dropping them.
 
 ```
 1. Level        ① prototype (core fun only, hours) ② jam/demo (one complete round, 1-2 days) [default]
@@ -46,7 +46,7 @@ art_style: flat vector, Kenney packs
 languages: [ko, en]
 save: local
 deploy: github-pages
-skills: [game-ui-ux, game-feel, game-anti-slop, asset-harmonize, web-game-playtest, korean-ui-copy, process-cleanup]
+skills: [game-core-fun, game-ui-ux, game-feel, game-anti-slop, asset-harmonize, web-game-playtest, korean-ui-copy, process-cleanup]
 notes: defaults taken without asking (non-interactive run)   # only if true
 ```
 
@@ -60,6 +60,7 @@ One row per skill in `skills:`: what must exist when the game is handed over, an
 # Completion checklist (level: demo)
 | Skill | Must exist at the end | Evidence | Status |
 |---|---|---|---|
+| game-core-fun | candidates compared, bot check, a person's answer or `human: not played` | .web-game-skills/core-fun.md | todo |
 | game-ui-ux | title with mute, coachmark tutorial, intro card per element, HUD >= 14px at DPR 2, pause, game-over/clear with retry, failure reasons | .web-game-skills/ui-audit.md | todo |
 | game-feel | feedback + sound for every core event, mute | .web-game-skills/feel.md | todo |
 | game-anti-slop | checklist passes, no banned default look on title/play shots | .web-game-skills/look-check.md | todo |
@@ -75,6 +76,7 @@ Status is `todo`, `done` or `n/a: <reason>`. Evidence is one or more paths relat
 
 | Skill | prototype | demo | polished | commercial |
 |---|---|---|---|---|
+| game-core-fun | new game: 2 candidates | new game: 3 candidates + first-3-minutes stop | same | + outside players |
 | game-anti-slop | Look + Understanding core items | full checklist, 1 critic pass | full checklist, critic loop to >= 8 | + accessibility items |
 | web-game-playtest | 5 min, 3-5 shots | 15 min | 30 min, DPR 1 and 2 | 30 min + every mode/platform |
 | asset-harmonize | one family, manifest | + compare sheet; characters, enemies, backgrounds and UI from the line | + recolor, asset-check, notices | same |
@@ -101,6 +103,7 @@ Relative cost per skill and what drives it:
 | Skill | Cost | Driver |
 |---|---|---|
 | game-anti-slop | low / high with critics | critic rounds, sub-agents, screenshots read |
+| game-core-fun | medium | plain-shape prototypes, one bot adapter; saves cost when a weak idea is dropped early |
 | game-ui-ux | medium | tutorial and end screens to build, audit screenshots |
 | web-game-playtest | medium | play length, screenshots opened and inspected |
 | asset-harmonize | low | sheets inspected |
@@ -120,6 +123,8 @@ When the user gives feedback that should hold for the rest of the project ("no p
 ```
 
 Every skill reads `rules.md` before its own defaults; rules there override the kit. Keep each rule one line with date and reason.
+
+`game-core-fun` runs before `asset-harmonize`, art and content. It includes a stop where a person plays; do not skip past it when a person is available.
 
 ## 5. Changing scope
 

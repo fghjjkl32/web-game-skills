@@ -3,7 +3,7 @@
 Project log so interrupted work can resume. Requirements and decisions are the source of truth for v0.1.0.
 
 ## Requirements (fixed)
-- 13 skills in v0.1.0 (14 from 0.2.0, adding game-ui-ux): game-scope, web-game-playtest, game-anti-slop, asset-harmonize, game-balance-sim, korean-ui-copy, game-store-kit, game-feel, save-migration, game-performance, p2p-multiplayer, web-game-deploy, process-cleanup (skill + hook).
+- 13 skills in v0.1.0 (15 from 0.2.0, adding game-ui-ux and game-core-fun): game-scope, web-game-playtest, game-anti-slop, asset-harmonize, game-balance-sim, korean-ui-copy, game-store-kit, game-feel, save-migration, game-performance, p2p-multiplayer, web-game-deploy, process-cleanup (skill + hook).
 - Agent-agnostic: open Agent Skills format (`skills/<name>/SKILL.md`, frontmatter `name` + `description` only). No agent-specific tool names in skill bodies; per-agent notes only where a capability differs.
 - Scripts: plain Node (22+, zero deps), POSIX shell, or Python 3 (Pillow where noted). Runnable from any terminal.
 - Claude Code plugin manifests in `.claude-plugin/` are one install path; READMEs document the others.

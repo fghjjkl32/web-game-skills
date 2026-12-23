@@ -4,7 +4,7 @@
 
 Skills que evitan que los agentes de programación cometan los mismos errores cada vez que crean un juego para navegador. Usan el formato abierto [Agent Skills](https://agentskills.io/specification) (`skills/<name>/SKILL.md`), así que los mismos archivos funcionan en Claude Code, Codex CLI, Gemini CLI, Cursor y GitHub Copilot.
 
-Hay 14 skills, y una de ellas, `process-cleanup`, también funciona como hook del agente. Cada skill combina las reglas que el agente debe seguir con scripts que permiten hacerlas cumplir: un driver que juega en un navegador headless, un verificador de procedencia de recursos, un simulador de equilibrio, un selector de partículas del coreano y más.
+Hay 15 skills, y una de ellas, `process-cleanup`, también funciona como hook del agente. Cada skill combina las reglas que el agente debe seguir con scripts que permiten hacerlas cumplir: un driver que juega en un navegador headless, un verificador de procedencia de recursos, un simulador de equilibrio, un selector de partículas del coreano y más.
 
 ![El juego de ejemplo Timber Camp, controlado por el script de prueba de juego](docs/images/timber-camp-play.gif)
 
@@ -30,6 +30,7 @@ Si le pides a un agente que «haga un juego», muchas veces obtienes algo que fu
 | Skill | Función | Cuándo se usa | Resultado |
 |---|---|---|---|
 | `game-scope` | Pregunta en una sola pantalla el nivel (prototipo, demo, versión gratuita pulida, comercial), el presupuesto de tokens, las skills que se usarán y la línea de arte (code, open, gen); al final, comprueba que se aplicaron todas las skills elegidas | Un juego nuevo, una función grande, un cambio de alcance o de presupuesto, comentarios sobre gustos que valga la pena conservar, justo antes de dar un juego por terminado | `.web-game-skills/brief.md`, `.web-game-skills/rules.md`, `.web-game-skills/checklist.md`, el resultado de `audit.mjs` |
+| `game-core-fun` | Antes de hacer gráficos, crea dos o tres candidatas de acción principal solo con formas simples, comprueba con bots si pulsar sin pensar funciona igual de bien que pensar y se detiene para que una persona juegue y elija una | Al empezar un juego o un sistema nuevo de combate, puzles o progreso; cuando alguien dice que es aburrido | Prototipos con formas simples, resultado de `bot-check.mjs`, `.web-game-skills/core-fun.md` |
 | `game-anti-slop` | Checklist de aspecto, comprensión, onboarding, progresión, combate y textos, aspectos por defecto prohibidos (como figuras de neón sobre una cuadrícula oscura), más un ciclo de revisión con varios críticos | Cuando el diseño está en borrador y antes de pasarle una build a una persona | Resultados de la checklist, `look-check.md`, puntuación de 1 a 10 por área con correcciones concretas |
 | `game-ui-ux` | Flujo de pantallas (título, pausa, fin de partida, nivel superado), un HUD legible dentro del mundo, texto de 14 px o más en un canvas ajustado a `devicePixelRatio`, interfaz hecha con los recursos gráficos, una tarjeta de presentación por elemento, tutorial con coachmarks, motivos de fallo, objetivos y progreso | Al crear o revisar el HUD, los menús o el tutorial; comentarios de que el juego es «poco amable»; antes de pasar una demo o algo mayor a una persona | Revisión numerada en `.web-game-skills/ui-audit.md` |
 | `asset-harmonize` | Elige la línea de arte, busca y descarga paquetes abiertos, compara su estilo, los recolorea según la paleta y registra su procedencia | Cuando se necesitan sprites, tiles, interfaz, iconos o sonidos; revisión de licencias antes del lanzamiento | Hoja comparativa en PNG, imágenes recoloreadas, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
@@ -64,8 +65,9 @@ skills/web-game-playtest/
 ```mermaid
 flowchart TD
   A[game-scope<br/>nivel, presupuesto, skills, línea de arte] --> B[".web-game-skills/brief.md<br/>rules.md"]
-  B --> C[asset-harmonize<br/>revisar líneas, elegir recursos, escribir el manifiesto]
-  B --> D[game-anti-slop · game-ui-ux<br/>revisar el borrador de diseño]
+  B --> N[game-core-fun<br/>comparar prototipos, elige una persona]
+  N --> C[asset-harmonize<br/>revisar líneas, elegir recursos, escribir el manifiesto]
+  N --> D[game-anti-slop · game-ui-ux<br/>revisar el borrador de diseño]
   C --> E[Desarrollo]
   D --> E
   E -.según haga falta.-> F[game-feel · game-balance-sim · korean-ui-copy<br/>save-migration · p2p-multiplayer · game-performance]
@@ -198,7 +200,7 @@ bash ../../skills/process-cleanup/scripts/cleanup.sh   # detiene solo el servido
 ## Estructura del repositorio
 
 ```
-skills/<name>/          14 skills: SKILL.md, references/, scripts/, tests/
+skills/<name>/          15 skills: SKILL.md, references/, scripts/, tests/
 hooks/hooks.json        hook de process-cleanup para el plugin de Claude Code
 .claude-plugin/         manifiestos del plugin y del marketplace de Claude Code
 AGENTS.md               indica a los agentes qué skill usar en cada caso

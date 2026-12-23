@@ -4,7 +4,7 @@
 
 Skills that stop coding agents from making the same mistakes every time they build a browser game. They use the open [Agent Skills](https://agentskills.io/specification) format (`skills/<name>/SKILL.md`), so the same files work in Claude Code, Codex CLI, Gemini CLI, Cursor and GitHub Copilot.
 
-There are 14 skills; one of them, `process-cleanup`, also runs as an agent hook. Each skill pairs the rules an agent should follow with scripts that make those rules enforceable: a headless-browser play driver, an asset provenance checker, a balance simulator, a Korean particle picker and more.
+There are 15 skills; one of them, `process-cleanup`, also runs as an agent hook. Each skill pairs the rules an agent should follow with scripts that make those rules enforceable: a headless-browser play driver, an asset provenance checker, a balance simulator, a Korean particle picker and more.
 
 ![The Timber Camp example game, driven by the playtest script](docs/images/timber-camp-play.gif)
 
@@ -30,6 +30,7 @@ Ask an agent to "make a game" and you often get something that runs but feels of
 | Skill | Role | When it is used | Output |
 |---|---|---|---|
 | `game-scope` | Asks on one screen for the level (prototype, demo, polished free release, commercial), token budget, skills to use and art line (code, open, gen); at the end, audits that every chosen skill was applied | A new game, a big feature, a change of scope or budget, taste feedback worth keeping, right before reporting a game as done | `.web-game-skills/brief.md`, `.web-game-skills/rules.md`, `.web-game-skills/checklist.md`, the `audit.mjs` result |
+| `game-core-fun` | Before any art, builds two or three candidate core actions as plain shapes, uses bots to check whether mindless mashing works as well as thinking, then stops for a person to play and pick one | Starting a new game or a new combat, puzzle or growth system; "boring" feedback | Plain-shape prototypes, `bot-check.mjs` result, `.web-game-skills/core-fun.md` |
 | `game-anti-slop` | Checklist for look, understanding, onboarding, progression, combat and copy, banned default looks (such as neon shapes on a dark grid), plus a multi-critic review loop | When the design is drafted and before a build goes to a person | Checklist results, `look-check.md`, 1-10 scores per area with concrete fixes |
 | `game-ui-ux` | Screen flow (title, pause, game over, clear), a HUD readable in the world, text of 14px or more on a canvas sized to `devicePixelRatio`, UI from the art assets, an intro card per element, coachmark tutorial, failure reasons, goals and progress | Building or reviewing HUD, menus or tutorials; "unfriendly" feedback; before a demo or bigger goes to a person | Numbered audit in `.web-game-skills/ui-audit.md` |
 | `asset-harmonize` | Picks the art line, finds and downloads open packs, compares their style, recolors to the palette, records provenance | Sprites, tiles, UI, icons or sounds are needed; licence check before release | Comparison sheet PNG, recolored images, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
@@ -64,8 +65,9 @@ skills/web-game-playtest/
 ```mermaid
 flowchart TD
   A[game-scope<br/>level, budget, skills, art line] --> B[".web-game-skills/brief.md<br/>rules.md"]
-  B --> C[asset-harmonize<br/>check lines, pick assets, write manifest]
-  B --> D[game-anti-slop · game-ui-ux<br/>review the design draft]
+  B --> N[game-core-fun<br/>compare plain prototypes, a person picks]
+  N --> C[asset-harmonize<br/>check lines, pick assets, write manifest]
+  N --> D[game-anti-slop · game-ui-ux<br/>review the design draft]
   C --> E[Build]
   D --> E
   E -.as needed.-> F[game-feel · game-balance-sim · korean-ui-copy<br/>save-migration · p2p-multiplayer · game-performance]
@@ -198,7 +200,7 @@ bash ../../skills/process-cleanup/scripts/cleanup.sh   # stop only the server st
 ## Repository layout
 
 ```
-skills/<name>/          14 skills: SKILL.md, references/, scripts/, tests/
+skills/<name>/          15 skills: SKILL.md, references/, scripts/, tests/
 hooks/hooks.json        process-cleanup hook for the Claude Code plugin
 .claude-plugin/         Claude Code plugin and marketplace manifests
 AGENTS.md               tells agents which skill to use when
