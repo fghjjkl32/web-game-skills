@@ -51,7 +51,7 @@ Si le pides a un agente que «haga un juego», muchas veces obtienes algo que fu
 
 ### Las skills se cargan solo cuando hacen falta
 
-Con Agent Skills, el agente lee al arrancar solo el `name` y la `description` de cada skill, unos 100 tokens por skill. Cuando una tarea coincide con una descripción, lee ese `SKILL.md`; abre los archivos de `references/` a los que apunta el cuerpo solo si los necesita, y ejecuta los `scripts/` sin leerlos. Por eso, tener instaladas catorce skills no cuesta casi nada en trabajos que no tienen que ver con juegos.
+Con Agent Skills, el agente lee al arrancar solo el `name` y la `description` de cada skill, unos 100 tokens por skill. Cuando una tarea coincide con una descripción, lee ese `SKILL.md`; abre los archivos de `references/` a los que apunta el cuerpo solo si los necesita, y ejecuta los `scripts/` sin leerlos. Por eso, tener instaladas quince skills no cuesta casi nada en trabajos que no tienen que ver con juegos.
 
 ```
 skills/web-game-playtest/
