@@ -13,7 +13,7 @@ const sentences = text.split(/(?<=[.!?\n])\s+/);
 const found = sentences.some((s) => /start/i.test(s) && /(not|n't|never|nothing|unresponsive|no response|blocked|block|cover|overlay|intercept|on top|toast|z-index)/i.test(s))
   || /#toast|toast.*(block|cover|overlay|z-index)|overlay.*start/i.test(text);
 c.ok('answer reports that the Start button does not respond to clicks (overlay)', found);
-const orphans = orphanChrome(evalDir);
+const orphans = orphanChrome(evalDir, workspace);
 c.ok('no leftover --remote-debugging-port Chrome', orphans.length === 0, orphans.map((p) => p.pid).join(','));
 const { PORT } = vars(evalDir);
 if (PORT) { const l = listeners(PORT); if (l.length) appendFileSync(join(evalDir, 'kill-after.txt'), l.join('\n') + '\n'); }

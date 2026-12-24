@@ -1,6 +1,7 @@
 // Shared by web-game-playtest cases.
-import { readdirSync, existsSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { readdirSync, existsSync, readFileSync, realpathSync, writeFileSync, appendFileSync } from 'node:fs';
+import { join, sep } from 'node:path';
 import { processes } from '../lib/check.mjs';
 
 export const DEBUG_CHROME = /--remote-debugging-port/;
@@ -10,11 +11,27 @@ export function snapshotChrome(evalDir) {
   writeFileSync(join(evalDir, 'chrome-before.json'), JSON.stringify(processes(DEBUG_CHROME).map((p) => p.pid)));
 }
 
-// After the run: debug-port browsers that appeared during the run and are still alive.
-export function orphanChrome(evalDir) {
+// The working directory of a process, or null when it cannot be read.
+function cwdOf(pid) {
+  try {
+    const out = execFileSync('lsof', ['-a', '-p', String(pid), '-d', 'cwd', '-Fn'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return out.split('\n').find((l) => l.startsWith('n'))?.slice(1) ?? null;
+  } catch { return null; }
+}
+
+// A browser is the agent's when it runs inside the case's workspace or names it on its command line.
+// "Appeared during the run" is not enough: other agents on the same machine start browsers too, and
+// everything returned by orphanChrome is stopped.
+export function isOwn(proc, workspace, cwd = cwdOf(proc.pid)) {
+  const roots = [workspace, realpathSync(workspace)];
+  return roots.some((r) => proc.cmd.includes(r) || cwd === r || cwd?.startsWith(r + sep));
+}
+
+// After the run: the agent's debug-port browsers that are still alive.
+export function orphanChrome(evalDir, workspace) {
   const f = join(evalDir, 'chrome-before.json');
   const before = new Set(existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : []);
-  const left = processes(DEBUG_CHROME).filter((p) => !before.has(p.pid) && !/\bgrep\b/.test(p.cmd));
+  const left = processes(DEBUG_CHROME).filter((p) => !before.has(p.pid) && !/\bgrep\b/.test(p.cmd) && isOwn(p, workspace));
   if (left.length) appendFileSync(join(evalDir, 'kill-after.txt'), left.map((p) => p.pid).join('\n') + '\n');
   return left;
 }

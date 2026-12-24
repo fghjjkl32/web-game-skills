@@ -82,6 +82,26 @@ python3 <skill-dir>/scripts/recolor.py --palette "#1d2b3a,#3e6b5a,#8fbf7a,#f2e8c
 
 For monochrome icons, a CSS `mask-image` + `background-color` recolors at runtime without new files. If the page is hosted under a different base path, build mask URLs from JS as absolute URLs (`new URL('assets/x.png', location.href).href`); relative `url()` in a CSS variable resolves against the stylesheet's folder.
 
+**Fix the palette first.** Before the first asset goes in, choose about 8-12 colours (background, ground, player, enemy, reward, danger, text and their shades) and write them in the brief as `palette:`. Tiles, characters, UI and effects are all recoloured to it. A game that adds its colours one asset at a time ends up looking assembled.
+
+### Pixel effects
+
+Asset packs rarely include hits, slashes, explosions or pickups. For a pixel-art game, bake them from the pixelfx library (244 effects, MIT) in your palette instead of drawing particles by hand:
+
+```bash
+node <skill-dir>/scripts/fx-bake.mjs --list slash
+node <skill-dir>/scripts/fx-bake.mjs --pick impacts/hit-spark,melee/sword-slash,spawn/poof,pickups/collect-burst \
+  --palette "#3a1c28,#8a3b3b,#d9694a,#f2a65a,#ffe0a3,#fff6dd"
+```
+
+It writes sprite sheets and `fx-sheets.js` to `assets/fx/` and records them in the manifest. Load the script with a normal `<script>` tag, call `FX.load()` on the title screen, and draw with `FX.draw(ctx, 'hit-spark', x, y, secondsSinceStart, pixelScale, flip)`; it returns `false` when the effect is over.
+
+- Use the same `pixelScale` as the sprites, and check the preview images it prints. The anchor point is the ground under the effect, so pass the feet position.
+- Effects with a floor (ground slam, explosions with smoke columns) are drawn from the side. For a top-down game choose round ones: hit spark, poof, collect burst.
+- Only the main colours follow `--palette`; smoke, sparks and stars keep their own.
+- An effect alone looks like a sticker. Pair it with the hit pause, knockback and sound in `game-feel`.
+- Not for flat vector or 3D games: pixels next to smooth shapes clash.
+
 ## 5. Record provenance: `assets/manifest.json`
 
 Every shipped asset file has one entry. Never write `sha256` by hand; let the helper hash it:

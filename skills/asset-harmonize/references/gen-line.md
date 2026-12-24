@@ -28,6 +28,8 @@ Every other image is an image-to-image call with the anchor attached and a promp
 
 Keep separate layers separate: background plate, actor, moving prop and foreground occluders are different files, so code can compose them from game state.
 
+**Large animated characters.** Asking an image model for a whole sprite sheet gives a face that changes from frame to frame and poses that drift off the grid. When a big, detailed character needs walk and attack cycles, consider [aldegad/sprite-gen](https://github.com/aldegad/sprite-gen) (Apache-2.0): a separate skill and Python tool that turns one approved still into aligned transparent frames. It needs an image or video provider, costs more time and money, and has not been tested with this kit. For small or simple characters use a pack that already has the frames, or move one still in code (bob, squash, tilt).
+
 ## 4. Check before shipping
 
 - **Alpha**: `node <skill-dir>/scripts/alpha-check.mjs assets/cast/*.png` fails on images with no alpha channel, painted corners (fake checkerboards) or almost no transparent pixels. Cut out or regenerate failures; never ship a cutout on a white box.

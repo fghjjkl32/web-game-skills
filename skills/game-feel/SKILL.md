@@ -44,6 +44,26 @@ Mute: M key + title button (playtest/ui-01-title.png)
 
 `game-scope`'s completion audit checks that every evidence path exists.
 
+## Let the person tune it: `scripts/tune-panel.mjs`
+
+"Make it snappier" costs several rounds of guessing. Give the person sliders for the 5-10 values that decide the feel (move speed, dash distance, attack delay, hit pause, knockback, shake):
+
+```js
+import { createTuning } from './tune-panel.mjs';
+const tune = createTuning({
+  speed:   { label: 'Move speed', value: 220, min: 80, max: 500, step: 10 },
+  hitstop: { label: 'Hit pause (ms)', value: 60, min: 0, max: 200, step: 5 },
+}, { key: 'mygame:tune' });
+```
+
+Read `tune.speed` where it is used, every frame. The panel appears only with `?tune` in the address; everyone else gets the defaults. The person plays, moves sliders, presses Copy and pastes the JSON back; write those numbers into the code as the new defaults. Re-run the balance bots afterwards, because speed and delay change difficulty. Use names a player understands, in their language.
+
+For pixel-art games, ready-made hit, slash, explosion and pickup effects come from `asset-harmonize` ("Pixel effects").
+
+## Show the result before release
+
+Held, aimed and charged actions (hook, throw, charge shot, placement) need feedback *while* the button is down, not only on impact: draw the full reach, mark the target that would be hit, and show what will happen to it (pulled, pierced, out of reach). Without it the player learns the range by missing. Fire on release and let a second input cancel.
+
 ## Helpers: `scripts/feel.mjs`
 
 Copy into the game (pure functions, no dependencies).

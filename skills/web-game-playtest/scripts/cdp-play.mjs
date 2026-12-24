@@ -13,6 +13,8 @@
 //   --dpr <n>            device pixel ratio (default 1; use 2 to catch blurry canvases)
 //   --raf                replace requestAnimationFrame with a manual queue; advance with
 //                        {"frames": n}. Use when the game loop stalls or runs slowly headless.
+//   --sheet [n]          also tile the shots into sheet-1.png, sheet-2.png.. (n per sheet, default 4) and
+//                        each "record" clip into <clip>-sheet.png, so one image shows many screens
 //   --pointer-lock       fake the Pointer Lock API so first-person games accept {"look": [dx, dy]}
 //   --chrome <path>      Chrome binary (default: $CHROME_PATH or common install paths)
 //   --keep-profile       do not delete the temporary profile directory
@@ -21,7 +23,8 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const HELP = `Steps (JSON array, run in order):
   {"until": "<js expr>", "timeout": 20000}   wait until expr is truthy (polls; in --raf mode advances 30 frames per poll)
@@ -54,6 +57,8 @@ const OUT = resolve(args.out || 'playtest-out');
 const PORT = Number(args.port || 9300 + Math.floor(Math.random() * 500));
 const [W, H] = String(args.size || '1280x720').split('x').map(Number);
 const DPR = Number(args.dpr || 1);
+const PER_SHEET = args.sheet ? (args.sheet === true ? 4 : Number(args.sheet)) : 0;
+if (args.sheet && !(Number.isInteger(PER_SHEET) && PER_SHEET > 0)) { console.error('--sheet needs a positive whole number'); process.exit(2); }
 const steps = JSON.parse(existsSync(args.steps) ? readFileSync(args.steps, 'utf8') : args.steps);
 const CHROME = args.chrome || process.env.CHROME_PATH || [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -133,10 +138,12 @@ async function main() {
   await new Promise((ok, no) => { ws.addEventListener('open', ok); ws.addEventListener('error', no); });
 
   let seq = 0;
+  const once = new Map(); // CDP event name -> resolver
   const waiting = new Map();
   ws.addEventListener('message', ev => {
     const m = JSON.parse(ev.data);
     if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); return; }
+    if (once.has(m.method)) { once.get(m.method)(); once.delete(m.method); }
     if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'assert'].includes(m.params.type))
       logs.push(`[${m.params.type}] ${m.params.args.map(a => a.value ?? a.description).join(' ')}`);
     if (m.method === 'Runtime.exceptionThrown')
@@ -149,6 +156,26 @@ async function main() {
     waiting.set(id, m => (m.error ? no(new Error(`${method}: ${m.error.message}`)) : ok(m.result)));
     ws.send(JSON.stringify({ id, method, params }));
   });
+  // Open a page and wait for the given event, so the first step never hits the old, detached page.
+  const open = async (url, event) => {
+    const ready = new Promise(ok => once.set(event, ok));
+    const r = await send('Page.navigate', { url });
+    if (r.errorText) throw new Error(`cannot open ${url}: ${r.errorText}`);
+    await Promise.race([ready, sleep(15000)]);
+  };
+  // A reload in the game swaps the page under us; Chrome then refuses screenshots for a moment.
+  const capture = async file => {
+    for (let n = 0; ; n++) {
+      try {
+        const { data } = await send('Page.captureScreenshot', { format: 'png' });
+        writeFileSync(file, Buffer.from(data, 'base64'));
+        return;
+      } catch (e) {
+        if (n >= 20 || !/not attached to an active page/i.test(e.message)) throw e;
+        await sleep(100);
+      }
+    }
+  };
   const evaluate = async expression => {
     const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
@@ -177,8 +204,42 @@ async function main() {
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: DPR, mobile: false });
   const init = [KEY_INIT, args.raf ? RAF_INIT : '', args['pointer-lock'] ? POINTER_LOCK_INIT : ''].join('\n');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: init });
-  await send('Page.navigate', { url: args.url });
+  await open(args.url, 'Page.domContentEventFired');
 
+  const shots = [];
+  const clips = [];
+  const makeSheet = async (name, files, cols, cell) => {
+    const rows = Math.ceil(files.length / cols);
+    const h = Math.round((cell * H) / W) + 22;
+    const html = join(profile, 'sheet.html');
+    writeFileSync(html, `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#222;display:grid;grid-template-columns:repeat(${cols},${cell}px)}
+figure{margin:0;height:${h}px}figcaption{font:14px/22px sans-serif;color:#fff;padding-left:6px;white-space:nowrap;overflow:hidden}img{display:block;width:${cell - 4}px;height:${h - 24}px}</style>`
+      + files.map(f => `<figure><figcaption>${basename(f).replace(/[&<]/g, '_')}</figcaption><img src="${pathToFileURL(f)}"></figure>`).join(''));
+    await send('Emulation.setDeviceMetricsOverride', { width: cols * cell, height: rows * h, deviceScaleFactor: 1, mobile: false });
+    await open(pathToFileURL(html).href, 'Page.loadEventFired');
+    await capture(join(OUT, name));
+    console.log(`sheet ${join(OUT, name)} (${files.length} images)`);
+  };
+  const makeSheets = async () => {
+    for (let k = 0; k * PER_SHEET < shots.length; k++) {
+      const part = shots.slice(k * PER_SHEET, (k + 1) * PER_SHEET);
+      const cols = Math.min(part.length, PER_SHEET <= 4 ? 2 : 3);
+      await makeSheet(`sheet-${k + 1}.png`, part, cols, Math.floor(1568 / Math.max(cols, 2)));
+    }
+    for (const { name, files } of clips) {
+      const n = Math.min(12, files.length); // evenly spaced frames, first and last included
+      const pick = Array.from({ length: n }, (_, k) => files[n === 1 ? 0 : Math.round((k * (files.length - 1)) / (n - 1))]);
+      await makeSheet(`${name}-sheet.png`, pick, Math.min(4, n), 392);
+    }
+  };
+
+  try { await runSteps(); } catch (e) {
+    if (PER_SHEET) await makeSheets().catch(() => {}); // the screens before a failure are the useful ones
+    throw e;
+  }
+  if (PER_SHEET) await makeSheets();
+
+  async function runSteps() {
   for (const [i, s] of steps.entries()) {
     const tag = `#${String(i + 1).padStart(2, '0')}${s.label ? ' ' + s.label : ''}`;
     const t0 = Date.now();
@@ -229,18 +290,20 @@ async function main() {
     } else if ('wait' in s) {
       await sleep(s.wait);
     } else if ('shot' in s) {
-      const { data } = await send('Page.captureScreenshot', { format: 'png' });
       const file = join(OUT, s.shot);
-      writeFileSync(file, Buffer.from(data, 'base64'));
+      await capture(file);
+      shots.push(file);
       console.log(`${tag} shot ${file}`);
       continue;
     } else if ('record' in s) {
       const count = s.count ?? 60;
+      const files = [];
       for (let k = 0; k < count; k++) {
         await holdFor((s.every ?? 2) * (1000 / 60));
-        const { data } = await send('Page.captureScreenshot', { format: 'png' });
-        writeFileSync(join(OUT, `${s.record}-${String(k).padStart(3, '0')}.png`), Buffer.from(data, 'base64'));
+        files.push(join(OUT, `${s.record}-${String(k).padStart(3, '0')}.png`));
+        await capture(files[k]);
       }
+      clips.push({ name: s.record, files });
       console.log(`${tag} recorded ${count} frames as ${join(OUT, s.record)}-NNN.png`);
       continue;
     } else if ('storage' in s) {
@@ -259,6 +322,7 @@ async function main() {
       throw new Error(`${tag} unknown step: ${JSON.stringify(s)}`);
     }
     console.log(`${tag} ok (${Date.now() - t0} ms)`);
+  }
   }
 }
 

@@ -14,7 +14,7 @@ Ask in the user's language. Present all questions together; accept "use defaults
 ```
 1. Level        ① prototype (core fun only, hours) ② jam/demo (one complete round, 1-2 days) [default]
                 ③ polished free release ④ commercial quality
-2. Budget       ① light (minimal checks, no critics, no parallel agents) ② normal [default]
+2. Budget       ① light (one combined checklist and one playtest pass, no critics, no parallel agents; prototype or demo only) ② normal [default]
                 ③ generous (critic rounds, parallel work) ④ custom (e.g. cap per task)
 3. Session      play length per session: 5 min / 15 min [default] / 30+ min
 4. Platform     PC keyboard+mouse [default] / mobile touch / both
@@ -31,6 +31,10 @@ Before asking, run `node <asset-harmonize-dir>/scripts/asset-lines.mjs --json` (
 
 Agents cannot measure tokens exactly. Translate the budget into limits the agent can count (rounds, screenshots, sub-agents). Where the agent shows usage (Claude Code `/cost`, Codex `/status`, Gemini CLI `/stats`), report it at milestones; when close to the budget, stop and ask before continuing.
 
+**`budget: light`: read [references/light.md](references/light.md) now and work from it.** It replaces sections 3 and 6 below and the other skills' `SKILL.md` files, which you then open only for a problem that page does not cover. It works for prototype and demo; if the user picks light with a higher level, say that the level needs `normal` and ask which one to change.
+
+At every budget the cost comes mostly from the number of tool calls and from screenshots opened one by one, because the whole conversation is sent again on each call. So: write whole files, put a full playtest pass in one steps file, look at screens on a `--sheet` (`web-game-playtest`), and group fixes before re-running.
+
 ## 2. Record in `.web-game-skills/brief.md`
 
 ```markdown
@@ -43,6 +47,7 @@ platform: pc
 players: single
 art_line: open         # code | open | gen (asset-harmonize checks shipped files against it)
 art_style: flat vector, Kenney packs
+palette: "#1d2b3a,#3e6b5a,#8fbf7a,#f2e8c9,#c8553d"   # 8-12 colours, fixed before the first asset (asset-harmonize)
 languages: [ko, en]
 save: local
 deploy: github-pages
@@ -93,7 +98,7 @@ Status is `todo`, `done` or `n/a: <reason>`. Evidence is one or more paths relat
 
 | Budget | Critic rounds | Parallel sub-agents | Playtest screenshots | Evals |
 |---|---|---|---|---|
-| light | 0 | none | <= 5 | no |
+| light | 0 | none | on sheets, <= 8 images opened | no |
 | normal | 1 | <= 2 | <= 20 | no |
 | generous | until all >= 8 (cap 5) | allowed | as needed | yes |
 | custom | as stated | as stated | as stated | as stated |

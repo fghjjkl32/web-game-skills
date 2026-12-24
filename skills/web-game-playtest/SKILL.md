@@ -11,7 +11,7 @@ Unit tests and bots read internal state. They miss what a player feels: a tool t
 
 ## The rule
 
-Before handing a build to a person, start from a fresh save and play the first 30 minutes (or the whole game if shorter) with real inputs: mouse clicks, keys, pointer lock. Take a screenshot at every step that changes the screen, open each image, and look at it. If you did not do this, the first line of your report says **"Not actually playtested"** and why.
+Before handing a build to a person, start from a fresh save and play the first 30 minutes (or the whole game if shorter) with real inputs: mouse clicks, keys, pointer lock. Take a screenshot at every step that changes the screen and look at every one (opened singly or on a `--sheet`). If you did not do this, the first line of your report says **"Not actually playtested"** and why.
 
 "Tests pass", "the bot reached level 5" and "no console errors" are not a playtest.
 
@@ -37,6 +37,10 @@ node <skill-dir>/scripts/cdp-play.mjs --help   # all steps and flags
 ]
 ```
 
+**Look at many screens at once with `--sheet`.** It tiles the shots four to an image (`sheet-1.png`, ...) and each `record` clip into `<clip>-sheet.png`. Opening screenshots one by one is one of the largest costs of a build, because every image stays in the conversation. Open the sheets first, then open a single screenshot only where the sheet shows a problem or text you cannot read. A sheet is too small to judge sharpness; use one full DPR 2 shot for that.
+
+Put a whole pass (title to clear) in one steps file instead of one run per screen.
+
 Steps: `until`, `eval`, `click`, `move`, `drag`, `press`, `hold`, `keys`, `look`, `frames`, `wait`, `shot`, `record`, `storage`.
 
 ## Procedure
@@ -44,7 +48,7 @@ Steps: `until`, `eval`, `click`, `move`, `drag`, `press`, `hold`, `keys`, `look`
 1. **Serve the game on its own unused port** (e.g. `npx vite --port 5391 --strictPort`). Games that share a port share `localStorage`.
 2. **Expose state in dev builds only** (`if (import.meta.env.DEV) window.__game = state`) so `until` can wait on real conditions.
 3. **Write steps that follow what a new player would do**, in order: title, tutorial, first goal, first upgrade, first failure, first unlock. Use `until` on conditions, never long fixed `wait`s: loaded machines make scene loads take seconds to tens of seconds.
-4. **Run, then open every screenshot** and write down what a player would not understand or could not do. Check `playtest/console.log`.
+4. **Run with `--sheet`, look at every screen** and write down what a player would not understand or could not do. Check `playtest/console.log`.
 5. **Re-run at `--dpr 2`** once: a canvas sized in CSS pixels looks sharp at 1x and blurry on high-DPI screens.
 6. Fix, re-run from a fresh save, repeat.
 

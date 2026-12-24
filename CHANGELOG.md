@@ -12,6 +12,10 @@ Changes come from reading the logs of the first A/B run (one puzzle, one action 
 - `game-scope`: `.web-game-skills/checklist.md` (one row per chosen skill with evidence paths) and a mandatory completion audit before reporting done: read each chosen skill's `SKILL.md`, produce its evidence, fix gaps. `scripts/audit.mjs` fails when rows are not done, evidence files are missing, or image paths named inside evidence files are missing; tests in `tests/audit.test.mjs`.
 - `game-anti-slop`: banned default looks (neon/glow shapes on a dark grid with thin sans-serif HUD, flat dashboard, gradient blob, placeholder geometry, terminal), the rule that characters, enemies, backgrounds and UI frames come from the chosen art line, and a look check of the title and play screenshots written to `.web-game-skills/look-check.md`.
 - Eval case `game-ui-ux/demo-screens`.
+- `budget: light` now has its own one-page guide (`game-scope/references/light.md`) for prototype and demo games. Measured with the prompts of the A/B run plus one line asking for a light budget, one run per cell: action 10.05 USD (normal) to 1.76-2.18 USD, puzzle 7.02 to 1.81-1.91 USD; without the kit the same prompts cost 2.05 and 1.63 USD. Tool-call rounds fell from 107-126 to 24-36 and opened images from 41-48 to 4-7. All light runs had title, tutorial, pause, loss, retry and clear screens; no person has rated them against the normal runs yet.
+- `web-game-playtest`: `cdp-play.mjs --sheet` tiles screenshots and recorded frames into contact sheets, also after a failed step.
+- `asset-harmonize`: `fx-bake.mjs` bakes effects from patch-gg/pixelfx (MIT, pinned commit, downloaded on demand) into sprite sheets in the game's palette and records them in the manifest; the brief has a `palette:` field fixed before the first asset; a pointer to aldegad/sprite-gen for large animated characters (not tested with this kit).
+- `game-feel`: `tune-panel.mjs`, sliders behind `?tune` so a person can find feel values by playing; a rule to show reach, target and result of held or aimed actions before release.
 
 ### Changed
 - `game-scope`: at demo level and above `game-ui-ux`, `game-feel`, `game-anti-slop` and `asset-harmonize` are always in the chosen skills, including when defaults are taken without asking.
@@ -19,6 +23,9 @@ Changes come from reading the logs of the first A/B run (one puzzle, one action 
 - Eval `game-scope/new-game-defaults` also checks the core skills and `checklist.md`.
 
 ### Fixed
+- `web-game-playtest`: a screenshot as the first step failed with "Not attached to an active page" (7 of 10 runs) because steps started before the page had opened. The driver now waits for the page and retries during reloads (0 of 20).
+- Evals: the `web-game-playtest` checks counted, and then stopped, any debugging Chrome that appeared during the run, including those of other agents on the same machine. They now only touch browsers started from the case's own workspace. This was also the cause of the occasional self-test failure.
+- `game-core-fun`: the bot check no longer reads as a filter. In a set of eight weapons rated by one person, two `WEAK` ones scored 5 and 4 and two `OK` ones 2 and 1. It now also asks for a separate score for the controls, and to ask before building the game out of a comparison.
 - `process-cleanup`: parallel agents on one machine stopped each other's dev servers. All agents that ran `track.sh` without `--session` shared the session `manual`, so one agent's `cleanup.sh` (and `--dead-agents`) also stopped the others' servers, and automatic detection could record an agent CLI process because its prompt text contained `npm run dev`. Now:
   - Without `--session` the session is `agent-<agent pid>-<start hash>`, and every record stores the agent's start time (a seventh column; six-column rows from 0.1.0 are still read).
   - `cleanup.sh` with no options stops only what the calling agent recorded (same agent pid and start time). `--dead-agents` selects a record only when its agent pid and start time are gone, and never selects old rows without an agent start time. `--all` is documented as affecting other agents.

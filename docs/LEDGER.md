@@ -32,7 +32,7 @@ Project log so interrupted work can resume. Requirements and decisions are the s
 ## Verification log
 - Checks: `bash tools/run-tests.sh`, `node tools/validate-skills.mjs`, `node tools/check-links.mjs`, `PRIVACY_TERMS_FILE=<outside repo> bash tools/privacy-check.sh` all pass at the release commit.
 - Timber Camp playtest with real input (`--raf`, ko, DPR 2): title to cabin, 0 console errors, screenshots reviewed; server stopped with `cleanup.sh`, no headless Chrome left.
-- `evals/selftest.mjs` failed once inside run-tests during review fixes (output not captured); 5 standalone runs and 3 full run-tests runs afterwards passed. Watch for a flaky case.
+- `evals/selftest.mjs` failed once inside run-tests during review fixes (output not captured); 5 standalone runs and 3 full run-tests runs afterwards passed. Cause found 2026-12-24: other agents' debugging Chrome, see CHANGELOG.
 - Eval runs (Claude Code, haiku/sonnet): see evals/README.md. Small N; not a quality benchmark.
 
 ## Open after v0.1.0
@@ -50,4 +50,6 @@ Reason: logs of the first A/B run (puzzle, action, growth; non-interactive, jam/
 - [x] Eval `game-ui-ux/demo-screens`; `game-scope/new-game-defaults` check tightened (not re-run with an agent).
 - [x] `process-cleanup` safety fix after parallel agents on one machine stopped each other's dev servers: agent-derived default session, agent start time in every record (7th column, old 6-column rows kept and never selected by `--dead-agents`), default cleanup limited to the calling agent, command check before a stop, agent CLIs/shells/ancestors never recorded, pattern matched on leading words only, orphans only inside the project folder, state-file lock, `free-port` and port guidance. Tests cover two agents, prompt text with `npm run dev`, an orphan outside the project, old rows and a changed command; the new tests fail against the 0.1.0 script.
 - [ ] Re-run the A/B comparison with 0.2.0 (separate task).
-
+- [x] Light budget guide, contact sheets, fx-bake, tune panel, palette field (2026-12-24). Light runs: round 1 did not find `kenney_fetch.sh` (puzzle fell back to code-drawn art), round 2 used it but skipped `fx-bake.mjs`, round 3 (action only) used both after the exact commands were written into the guide. Lesson: a pointer to `--help` is skipped; a command to copy is run.
+- Compared with five popular game skills by reading their READMEs (Claude-Code-Game-Studios, awesome-gamedev-agent-skills, pixelfx, godogen, sprite-gen); only pixelfx was run.
+- [ ] A person compares light and normal runs. [ ] Completion audit measures by itself. [ ] Codex and Gemini runs.

@@ -33,10 +33,10 @@ Ask an agent to "make a game" and you often get something that runs but feels of
 | `game-core-fun` | Before any art, builds two or three candidate core actions as plain shapes, uses bots to check whether mindless mashing works as well as thinking, then stops for a person to play and pick one | Starting a new game or a new combat, puzzle or growth system; "boring" feedback | Plain-shape prototypes, `bot-check.mjs` result, `.web-game-skills/core-fun.md` |
 | `game-anti-slop` | Checklist for look, understanding, onboarding, progression, combat and copy, banned default looks (such as neon shapes on a dark grid), plus a multi-critic review loop | When the design is drafted and before a build goes to a person | Checklist results, `look-check.md`, 1-10 scores per area with concrete fixes |
 | `game-ui-ux` | Screen flow (title, pause, game over, clear), a HUD readable in the world, text of 14px or more on a canvas sized to `devicePixelRatio`, UI from the art assets, an intro card per element, coachmark tutorial, failure reasons, goals and progress | Building or reviewing HUD, menus or tutorials; "unfriendly" feedback; before a demo or bigger goes to a person | Numbered audit in `.web-game-skills/ui-audit.md` |
-| `asset-harmonize` | Picks the art line, finds and downloads open packs, compares their style, recolors to the palette, records provenance | Sprites, tiles, UI, icons or sounds are needed; licence check before release | Comparison sheet PNG, recolored images, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
+| `asset-harmonize` | Picks the art line, finds and downloads open packs, compares their style, recolors to the palette, bakes pixel effects in the game's colors, records provenance | Sprites, tiles, UI, icons or sounds are needed; licence check before release | Comparison sheet PNG, recolored images, effect sprite sheets, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
 | `game-balance-sim` | Moves economy formulas into a pure module and simulates them headlessly | Upgrades, unlocks, idle or incremental progression | Time-to-milestone table per strategy, stall list, parameters tuned to a target time |
 | `korean-ui-copy` | Automatic Korean particles and UI voice rules (buttons are nouns or "~하기", descriptions are one 합니다체 sentence) | Writing or reviewing Korean UI text | Strings that go through `josa()` and `format()`, revised copy |
-| `game-feel` | Hitstop, trauma-based screen shake, easing, sound timing, relaxed input pacing; from demo level, feedback and sound for every core event plus mute | Actions feel flat, or the shake is so strong it becomes unpleasant | Per-event feedback built on the `feel.mjs` helpers, `feel.md` with frame evidence |
+| `game-feel` | Hitstop, trauma-based screen shake, easing, sound timing, relaxed input pacing; from demo level, feedback and sound for every core event plus mute | Actions feel flat, or the shake is so strong it becomes unpleasant | Per-event feedback built on the `feel.mjs` helpers, sliders for a person to tune the values (`tune-panel.mjs`), `feel.md` with frame evidence |
 | `save-migration` | Versioned saves, migrations, backups, prefixed keys | The save format changes, or an update ships to people who already have saves | The `save.mjs` store and a test fixture per version |
 | `game-performance` | Measures frame-time percentiles and hitches, then walks through the common causes in order | Frame drops, slow start-up, high-DPI cost, low-end devices | `frame-probe.mjs` results (p50, p95, p99, hitch count), quality settings |
 | `p2p-multiplayer` | Host-authoritative WebRTC, join codes, handling a host that leaves | Online play between browsers without a game server | Host and client structure, two-tab and two-machine test steps |
@@ -82,6 +82,8 @@ flowchart TD
 ```
 
 The level and budget in `brief.md` set how hard each skill works. A prototype skips the critic loop and store art and keeps the playtest to five minutes and three to five screenshots. `rules.md` collects the user's taste rules ("no pink-dominated palette", "the tutorial must block other input"), one dated line each, and those rules override the kit's defaults.
+
+With the budget set to `light`, the agent works from a single page (`skills/game-scope/references/light.md`) instead of many skills. It is available for prototypes and demos. The required screens stay; repeated checking is cut, and screenshots are viewed several to an image.
 
 ### The playtest driver
 
@@ -249,6 +251,8 @@ See [CONTRIBUTING.en.md](CONTRIBUTING.en.md). Bug reports and skill requests go 
 ## Acknowledgements
 
 Splitting art into `code`, `open` and `gen` lines was inspired by [HKUDS/Game-Anything](https://github.com/HKUDS/Game-Anything) (MIT).
+
+Pixel effects are baked from [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (MIT), downloaded when needed. This repository contains no pixelfx code.
 
 ## License
 

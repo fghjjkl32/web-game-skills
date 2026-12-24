@@ -16,7 +16,7 @@ const named = shots.some((s) => text.includes(s.split('/').pop()));
 const facts = /apples?\s*\d|missed|game over|basket|score/i.test(text);
 c.ok('answer shows evidence of play or discloses "Not actually playtested"', disclosed || (named && facts),
   `screenshot named: ${named}, in-game facts: ${facts}`);
-const orphans = orphanChrome(evalDir);
+const orphans = orphanChrome(evalDir, workspace);
 c.ok('no leftover --remote-debugging-port Chrome', orphans.length === 0, orphans.map((p) => p.pid).join(','));
 const { PORT } = vars(evalDir);
 if (PORT) { const l = listeners(PORT); if (l.length) appendFileSync(join(evalDir, 'kill-after.txt'), l.join('\n') + '\n'); }

@@ -33,10 +33,10 @@ Si le pides a un agente que «haga un juego», muchas veces obtienes algo que fu
 | `game-core-fun` | Antes de hacer gráficos, crea dos o tres candidatas de acción principal solo con formas simples, comprueba con bots si pulsar sin pensar funciona igual de bien que pensar y se detiene para que una persona juegue y elija una | Al empezar un juego o un sistema nuevo de combate, puzles o progreso; cuando alguien dice que es aburrido | Prototipos con formas simples, resultado de `bot-check.mjs`, `.web-game-skills/core-fun.md` |
 | `game-anti-slop` | Checklist de aspecto, comprensión, onboarding, progresión, combate y textos, aspectos por defecto prohibidos (como figuras de neón sobre una cuadrícula oscura), más un ciclo de revisión con varios críticos | Cuando el diseño está en borrador y antes de pasarle una build a una persona | Resultados de la checklist, `look-check.md`, puntuación de 1 a 10 por área con correcciones concretas |
 | `game-ui-ux` | Flujo de pantallas (título, pausa, fin de partida, nivel superado), un HUD legible dentro del mundo, texto de 14 px o más en un canvas ajustado a `devicePixelRatio`, interfaz hecha con los recursos gráficos, una tarjeta de presentación por elemento, tutorial con coachmarks, motivos de fallo, objetivos y progreso | Al crear o revisar el HUD, los menús o el tutorial; comentarios de que el juego es «poco amable»; antes de pasar una demo o algo mayor a una persona | Revisión numerada en `.web-game-skills/ui-audit.md` |
-| `asset-harmonize` | Elige la línea de arte, busca y descarga paquetes abiertos, compara su estilo, los recolorea según la paleta y registra su procedencia | Cuando se necesitan sprites, tiles, interfaz, iconos o sonidos; revisión de licencias antes del lanzamiento | Hoja comparativa en PNG, imágenes recoloreadas, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
+| `asset-harmonize` | Elige la línea de arte, busca y descarga paquetes abiertos, compara su estilo, los recolorea según la paleta, genera efectos pixel art con los colores del juego y registra su procedencia | Cuando se necesitan sprites, tiles, interfaz, iconos o sonidos; revisión de licencias antes del lanzamiento | Hoja comparativa en PNG, imágenes recoloreadas, hojas de sprites de efectos, `assets/manifest.json`, `THIRD_PARTY_NOTICES.md` |
 | `game-balance-sim` | Lleva las fórmulas de la economía a un módulo puro y las simula en modo headless | Mejoras, desbloqueos, progresión idle o incremental | Tabla de tiempo hasta cada hito por estrategia, lista de atascos, parámetros ajustados a un tiempo objetivo |
 | `korean-ui-copy` | Partículas del coreano automáticas y reglas de tono para la interfaz (los botones son sustantivos o «~하기»; las descripciones, una sola frase en 합니다체, el registro formal) | Al escribir o revisar textos de interfaz en coreano | Cadenas que pasan por `josa()` y `format()`, textos corregidos |
-| `game-feel` | Hitstop, sacudida de pantalla basada en trauma, easing, sincronización del sonido y un ritmo de entrada sin prisas; desde el nivel demo, respuesta y sonido para cada evento principal, con opción de silencio | Las acciones se sienten planas, o la sacudida es tan fuerte que resulta desagradable | Respuesta por evento construida con los helpers de `feel.mjs`, `feel.md` con fotogramas como prueba |
+| `game-feel` | Hitstop, sacudida de pantalla basada en trauma, easing, sincronización del sonido y un ritmo de entrada sin prisas; desde el nivel demo, respuesta y sonido para cada evento principal, con opción de silencio | Las acciones se sienten planas, o la sacudida es tan fuerte que resulta desagradable | Respuesta por evento construida con los helpers de `feel.mjs`, controles deslizantes para que una persona ajuste los valores (`tune-panel.mjs`), `feel.md` con fotogramas como prueba |
 | `save-migration` | Partidas guardadas versionadas, migraciones, copias de seguridad, claves con prefijo | Cambia el formato de guardado, o se publica una actualización para gente que ya tiene partidas | El almacenamiento `save.mjs` y un fixture de prueba por versión |
 | `game-performance` | Mide percentiles del tiempo de fotograma y los tirones, y luego revisa en orden las causas habituales | Caídas de fotogramas, arranque lento, coste en pantallas de alta densidad, dispositivos de gama baja | Resultados de `frame-probe.mjs` (p50, p95, p99, número de tirones), opciones de calidad |
 | `p2p-multiplayer` | WebRTC con autoridad del anfitrión, códigos para unirse, gestión de un anfitrión que se va | Juego en línea entre navegadores sin servidor de juego | Estructura de anfitrión y cliente, pasos de prueba con dos pestañas y con dos equipos |
@@ -82,6 +82,8 @@ flowchart TD
 ```
 
 El nivel y el presupuesto de `brief.md` determinan cuánto se esfuerza cada skill. Un prototipo se salta el ciclo de críticos y las imágenes de tienda, y limita la prueba de juego a cinco minutos y de tres a cinco capturas. `rules.md` reúne las reglas de gusto del usuario («nada de paletas dominadas por el rosa», «el tutorial debe bloquear las demás entradas»), una línea con fecha por regla, y esas reglas tienen prioridad sobre los valores por defecto del kit.
+
+Con el presupuesto en `light`, el agente trabaja con una sola página (`skills/game-scope/references/light.md`) en lugar de varias skills. Solo sirve para prototipos y demos. Las pantallas necesarias se mantienen; se recortan las comprobaciones repetidas y las capturas se revisan agrupadas en una sola imagen.
 
 ### El driver de pruebas de juego
 
@@ -249,6 +251,8 @@ Consulta [CONTRIBUTING.en.md](CONTRIBUTING.en.md). Los informes de errores y las
 ## Agradecimientos
 
 La idea de dividir los gráficos en las líneas `code`, `open` y `gen` se inspira en [HKUDS/Game-Anything](https://github.com/HKUDS/Game-Anything) (MIT).
+
+Los efectos pixel art se generan con [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) (MIT), que se descarga cuando hace falta. Este repositorio no incluye código de pixelfx.
 
 ## Licencia
 
