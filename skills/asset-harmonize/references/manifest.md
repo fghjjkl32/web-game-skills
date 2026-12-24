@@ -36,6 +36,7 @@
 |---|---|---|
 | `path` | yes | file path relative to the project root |
 | `line` | yes | `code`, `open` or `gen`; must not be above the project line |
+| `group` | with `art_groups` | `characters`, `background`, `ui`, `effects` or `sound`; required when the brief sets `art_groups` |
 | `source` | yes | `code`; the publisher's page URL for `open`; `gen:<provider>` for `gen` (`gen:host` for a host tool) |
 | `author` | open, gen | author as credited by the publisher; `generated (<provider>)` for gen |
 | `license` | yes | SPDX id from the table below |

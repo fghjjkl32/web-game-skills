@@ -19,8 +19,9 @@ Ask in the user's language. Present all questions together; accept "use defaults
 3. Session      play length per session: 5 min / 15 min [default] / 30+ min
 4. Platform     PC keyboard+mouse [default] / mobile touch / both
 5. Players      single [default] / local multi / online (P2P)
-6. Art line     only lines available here (see below): open packs [default] / generated images / drawn in code
+6. Art          fetch open packs [default] / generate images / draw in code   (only lines available here, see below)
                 + style: pixel / flat vector / low-poly 3D / other
+                + the same for everything [default], or per group: characters, background, UI, effects, sound
 7. Language(s)  UI languages, first one is the source [default: the user's language]
 8. Save         none / local save [default] / cloud
 9. Deploy       local only / single HTML / GitHub Pages [default] / itch.io / other
@@ -28,6 +29,8 @@ Ask in the user's language. Present all questions together; accept "use defaults
 ```
 
 Before asking, run `node <asset-harmonize-dir>/scripts/asset-lines.mjs --json` (add `--host-image-tool` if your host can generate images) and offer only the lines in `lines`. Default: `open` when available, else `gen`, else `code`. Characters, props and tiles drawn in code look crude, so recommend `code` as the main line only for geometric or procedural styles; the user may still pick it. Details: `asset-harmonize`.
+
+**Then let the person pick the art by eye.** A word like "pixel" does not say which pack they will like. Once the core action is settled and before any art goes in, show two or three candidates as pictures and wait for a number (`asset-harmonize` section 1, "Show candidates"). This is its own short question: "use defaults" for the list above does not answer it. Skip it only when nobody can answer or the person said to decide everything yourself; then take the best fit, write `art_pick: default: ...`, and offer the candidates page in the final report. If the person chose `code`, there is nothing to show: write `art_pick: user: drawn in code`.
 
 Agents cannot measure tokens exactly. Translate the budget into limits the agent can count (rounds, screenshots, sub-agents). Where the agent shows usage (Claude Code `/cost`, Codex `/status`, Gemini CLI `/stats`), report it at milestones; when close to the budget, stop and ask before continuing.
 
@@ -47,6 +50,8 @@ platform: pc
 players: single
 art_line: open         # code | open | gen (asset-harmonize checks shipped files against it)
 art_style: flat vector, Kenney packs
+art_groups: characters=open, background=code   # only when the person split the choice; other groups follow art_line, which is the highest line used
+art_pick: user: tiny-dungeon + ui-pack-adventure (from 3)   # user: ... | default: ... (nobody asked) | todo until picked
 palette: "#1d2b3a,#3e6b5a,#8fbf7a,#f2e8c9,#c8553d"   # 8-12 colours, fixed before the first asset (asset-harmonize)
 languages: [ko, en]
 save: local
@@ -148,7 +153,7 @@ This step is mandatory. A skill named in the brief has not been applied until it
 node <skill-dir>/scripts/audit.mjs --root .
 ```
 
-It exits 1 and lists every problem: a skill in the brief without a row, a core skill missing at demo level or above, a row that is not `done`, evidence paths that do not exist, and image paths inside evidence files that do not exist.
+It exits 1 and lists every problem: a skill in the brief without a row, a core skill missing at demo level or above, a row that is not `done`, evidence paths that do not exist, an `art_pick:` that does not say who chose the art (demo and above), and image paths inside evidence files that do not exist.
 
 5. In the final report, paste the audit's last line and list the rows. If you stop before it passes (budget reached), say which rows are still open; do not call the game done.
 

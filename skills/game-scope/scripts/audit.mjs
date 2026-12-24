@@ -8,6 +8,7 @@
 //   - a skill listed in brief.md `skills:` has no row
 //   - level is demo or above and game-ui-ux, game-feel, game-anti-slop or asset-harmonize
 //     is missing from the brief or the checklist, or marked n/a
+//   - level is demo or above and brief.md has no `art_pick:` saying `user: ...` or `default: ...`
 //   - a row's status is not `done` or `n/a: <reason>`
 //   - a `done` row has no evidence, or an evidence path does not exist
 //   - an evidence file is markdown and an image path written in it does not exist
@@ -105,6 +106,13 @@ export function audit({ root, checklistPath, briefPath }) {
     }
   }
 
+  const notes = [];
+  if (demoUp) {
+    const pick = String(brief.fields.art_pick ?? '');
+    if (!/^(user|default)\s*:\s*\S/i.test(pick)) problems.push(`brief art_pick must be "user: <what the person chose>" or "default: <what was taken without asking>"; it is "${pick || '(missing)'}"`);
+    else if (/^default/i.test(pick)) notes.push('nobody picked the art; say so in the report and offer the candidates page');
+  }
+
   for (const r of rows) {
     const where = `line ${r.line} (${r.skill || 'no skill'})`;
     if (!r.skill) problems.push(`${where}: skill name empty`);
@@ -125,7 +133,7 @@ export function audit({ root, checklistPath, briefPath }) {
       }
     }
   }
-  return { problems, rows, level: brief.level, skills: brief.skills };
+  return { problems, notes, rows, level: brief.level, skills: brief.skills };
 }
 
 function main(argv) {
@@ -136,7 +144,7 @@ function main(argv) {
     else if (a === '--checklist') opt.checklist = argv[++i];
     else if (a === '--brief') opt.brief = argv[++i];
     else if (a === '--json') opt.json = true;
-    else if (a === '-h' || a === '--help') { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 15).join('\n')); return 0; }
+    else if (a === '-h' || a === '--help') { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 16).join('\n')); return 0; }
     else { console.error(`unknown argument: ${a}`); return 2; }
     if (argv[i] === undefined) { console.error(`${a} needs a value`); return 2; }
   }
@@ -149,6 +157,7 @@ function main(argv) {
   if (opt.json) console.log(JSON.stringify({ ok: !r.problems.length, ...r }, null, 2));
   else {
     for (const p of r.problems) console.log(`FAIL  ${p}`);
+    for (const n of r.notes ?? []) console.log(`note  ${n}`);
     console.log(r.problems.length ? `FAIL  audit: ${r.problems.length} problem(s), ${r.rows.length} row(s)` : `ok    audit: ${r.rows.length} row(s), level ${r.level}`);
   }
   return r.problems.length ? 1 : 0;

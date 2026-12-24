@@ -4,6 +4,8 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync, mkdirSy
 import { dirname, join, relative, sep } from 'node:path';
 
 export const LINES = ['code', 'open', 'gen'];
+// Asset groups a person may decide separately (`art_groups:` in the brief).
+export const GROUPS = ['characters', 'background', 'ui', 'effects', 'sound'];
 export const lineRank = (line) => LINES.indexOf(line);
 
 // Licences an asset may ship under. Anything else (NC, ND, "free", unknown) is rejected.
@@ -83,13 +85,23 @@ export function writeManifest(file, m) {
   writeFileSync(file, JSON.stringify(m, null, 2) + '\n');
 }
 
-// `art_line:` and `art_style:` from .web-game-skills/brief.md, if present.
+// "characters=open, background=code" -> { characters: 'open', background: 'code' }
+export function parseGroups(text) {
+  const out = {};
+  for (const part of String(text ?? '').replace(/^\[|\]$/g, '').split(',')) {
+    const [k, v] = part.split('=').map((s) => s.trim().toLowerCase());
+    if (k) out[k] = v ?? '';
+  }
+  return out;
+}
+
+// `art_line:`, `art_style:` and `art_groups:` from .web-game-skills/brief.md, if present.
 export function readBrief(root) {
   const f = join(root, '.web-game-skills', 'brief.md');
   if (!existsSync(f)) return {};
   const text = readFileSync(f, 'utf8');
   const get = (k) => text.match(new RegExp(`^${k}:\\s*([^#\\n]+)`, 'm'))?.[1].trim();
-  return { art_line: get('art_line'), art_style: get('art_style') };
+  return { art_line: get('art_line'), art_style: get('art_style'), art_groups: parseGroups(get('art_groups')) };
 }
 
 export const relPath = (root, file) => toPosix(relative(root, file));

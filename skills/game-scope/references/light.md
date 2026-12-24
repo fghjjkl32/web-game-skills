@@ -16,7 +16,17 @@ Save calls by writing whole files, running independent commands together, and co
 2. **Core action.** Write two one-sentence candidates: "You <verb>, but <cost or risk>, so you must decide <what>."
    - A person can answer: build both as plain shapes in one page, let them play, and wait for the pick.
    - Nobody can answer: pick one by asking what the player decides every few seconds and when the other choice is right. Write `human: not played`.
-3. **Art and sound.** Run `node <asset-harmonize-dir>/scripts/asset-lines.mjs --json`. With `open`, take one pack family that fits, plus its UI frames and one sound pack. Kenney pages have no direct zip link, so do not scrape them. Choose 8-12 colours, write them into the brief as `palette:`, and get packs and effects in one call:
+3. **Art and sound.** Run `node <asset-harmonize-dir>/scripts/asset-lines.mjs --json`. With `open`, use one pack family that fits, plus its UI frames and one sound pack. Kenney pages have no direct zip link, so do not scrape them.
+   - A person can answer: show two or three families and wait for a number, even if they took defaults for everything else. Run this from the game's folder and paste all the lines it prints into the chat, including the last ones (search again, draw it in code, split the choice). Write `art_pick: user: <pack>` in the brief.
+
+     ```bash
+     node <asset-harmonize-dir>/scripts/asset-candidates.mjs --search dungeon     # real slugs for one plain word
+     node <asset-harmonize-dir>/scripts/asset-candidates.mjs "tiny-dungeon|<why it fits, in their language>" "<slug>|<why>" --lang ko --open
+     ```
+   - Nobody can answer: take the best fit and write `art_pick: default: <pack>`.
+   - If they split the choice (for example packs for characters, code for the background), write `art_groups:` and pass `--group` to `asset-add.mjs`.
+
+   Choose 8-12 colours, write them into the brief as `palette:`, and get the chosen packs and the effects in one call (the slugs are examples):
 
    ```bash
    A=<asset-harmonize-dir>/scripts

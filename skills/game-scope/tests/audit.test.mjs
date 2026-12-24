@@ -26,7 +26,7 @@ const run = (root, ...extra) => {
   return { code: r.status, out: r.stdout + r.stderr };
 };
 
-const BRIEF = (level, skills) => `# Game brief\nlevel: ${level}   # comment\nbudget: normal\nskills: [${skills.join(', ')}]\n`;
+const BRIEF = (level, skills) => `# Game brief\nlevel: ${level}   # comment\nbudget: normal\nart_pick: user: tiny-dungeon\nskills: [${skills.join(', ')}]\n`;
 const DEMO_SKILLS = ['game-ui-ux', 'game-feel', 'game-anti-slop', 'asset-harmonize', 'web-game-playtest'];
 const CHECKLIST = (rows) => `# Completion checklist\n\n| Skill | Must exist at the end | Evidence | Status |\n|---|---|---|---|\n${rows.join('\n')}\n`;
 const GOOD_ROWS = [
@@ -52,6 +52,18 @@ test('a complete checklist passes', () => {
   const r = run(project(GOOD_FILES));
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /ok {4}audit: 5 row\(s\), level demo/);
+});
+
+test('demo level needs to say who picked the art; a default pick passes with a note', () => {
+  const withPick = (line) => ({ ...GOOD_FILES, '.web-game-skills/brief.md': BRIEF('demo', DEMO_SKILLS).replace('art_pick: user: tiny-dungeon\n', line) });
+  for (const line of ['', 'art_pick: todo\n', 'art_pick: user:\n', 'art_pick: tiny-dungeon\n']) {
+    const r = run(project(withPick(line)));
+    assert.equal(r.code, 1, `${line}: ${r.out}`);
+    assert.match(r.out, /art_pick must be/);
+  }
+  const r = run(project(withPick('art_pick: default: tiny-dungeon (nobody to ask)\n')));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /note {2}nobody picked the art/);
 });
 
 test('missing checklist fails', () => {

@@ -7,7 +7,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
-  IGNORED, LICENSES, LINES, lineRank, licenseProblem, readBrief, readManifest, relPath, sha256File,
+  GROUPS, IGNORED, LICENSES, LINES, lineRank, licenseProblem, readBrief, readManifest, relPath, sha256File,
   sourceProblem, walk,
 } from './lib/manifest.mjs';
 
@@ -52,6 +52,16 @@ if (brief.art_line && m.line && brief.art_line !== m.line) {
   errors.push(`brief.md art_line is "${brief.art_line}" but manifest line is "${m.line}"; make them the same`);
 }
 
+// Lines chosen per asset group (art_groups in the brief). Groups not named there follow art_line.
+const groups = brief.art_groups ?? {};
+const grouped = Object.keys(groups).length > 0;
+for (const [g, line] of Object.entries(groups)) {
+  if (!GROUPS.includes(g)) errors.push(`brief.md art_groups: "${g}" is not one of ${GROUPS.join(', ')}`);
+  if (!LINES.includes(line)) errors.push(`brief.md art_groups: ${g} has line "${line}", not one of ${LINES.join(', ')}`);
+  else if (LINES.includes(declared) && lineRank(line) > lineRank(declared)) errors.push(`brief.md art_groups: ${g}=${line} is above art_line ${declared}; set art_line to the highest line used`);
+  else if (line !== 'code' && !m.assets.some((e) => e.group === g && e.line === line)) errors.push(`the brief says ${g}=${line}, but no ${line} asset is recorded for ${g} (asset-add.mjs --group ${g})`);
+}
+
 const seen = new Set();
 const anchors = [];
 for (const [i, e] of m.assets.entries()) {
@@ -62,6 +72,10 @@ for (const [i, e] of m.assets.entries()) {
   if (!LINES.includes(e.line)) errors.push(`${at}: line "${e.line}" is not one of ${LINES.join(', ')}`);
   else if (LINES.includes(declared) && lineRank(e.line) > lineRank(declared)) {
     errors.push(`${at}: line ${e.line} is above the declared line ${declared} (a ${declared} project ships ${LINES.slice(0, lineRank(declared) + 1).join(' + ')} only)`);
+  }
+  if (grouped && !e.group) errors.push(`${at}: the brief has art_groups, so the entry needs a group (asset-add.mjs <file> --group ${GROUPS.join('|')})`);
+  else if (LINES.includes(e.line) && LINES.includes(groups[e.group]) && lineRank(e.line) > lineRank(groups[e.group])) {
+    errors.push(`${at}: line ${e.line}, but the brief says ${e.group}=${groups[e.group]}`);
   }
   const sp = LINES.includes(e.line) ? sourceProblem(e) : null;
   if (sp) errors.push(`${at}: ${sp}`);

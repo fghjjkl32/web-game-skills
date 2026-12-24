@@ -162,7 +162,7 @@ async function main(argv) {
   files.push(table);
   if (!o['no-manifest']) {
     const add = join(dirname(fileURLToPath(import.meta.url)), 'asset-add.mjs');
-    run(process.execPath, [add, ...files.map((f) => relative(root, f)), '--line', 'open', '--title', 'pixelfx', '--source', REPO,
+    run(process.execPath, [add, ...files.map((f) => relative(root, f)), '--line', 'open', '--group', 'effects', '--title', 'pixelfx', '--source', REPO,
       '--author', 'Patch, Hugo Duprez', '--license', 'MIT', '--reason', 'pixel effects in the game palette',
       '--changes', `baked at ${head.slice(0, 7)}${palette ? `, palette ${palette.join(' ')}` : ''}`], { cwd: root });
     console.log('recorded in assets/manifest.json (MIT: run asset-check.mjs --notices before shipping)');

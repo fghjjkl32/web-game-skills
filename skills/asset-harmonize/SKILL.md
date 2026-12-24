@@ -34,6 +34,24 @@ Choose by fit to the interaction and the art direction, not by what is quickest:
 - **`code` fits** procedural or geometric styles (neon vector, blueprint, low-poly from primitives, abstract puzzles), effects, particles, UI frames built from the world's materials, and anything whose shape follows live state.
 - **`gen` fits** an original look no pack covers, key art, and a cast that must share one precise style. It costs money per image and needs an approved anchor.
 
+### Show candidates and let the person choose
+
+When a person can answer, do not pick the pack for them. Find two or three families that fit the game, put them on one page with pictures, and wait for a number:
+
+```bash
+node <skill-dir>/scripts/asset-candidates.mjs --search dungeon        # Kenney slugs for one plain word
+node <skill-dir>/scripts/asset-candidates.mjs "tiny-dungeon|top-down, cast and tiles in one family" \
+  "scribble-dungeons|hand-drawn look" https://pixelfrog-assets.itch.io/pixel-adventure-1 --lang ko --open
+```
+
+- A candidate is a Kenney slug, any pack page URL or a local image (a generated draft). Write the `|why` in the person's language. `--open` opens the page on their screen (run the script from the game's folder, or pass `--root`); if they are on another machine, show them the images or the source links instead.
+- Offer only packs whose licence you can ship and that cover the cast the game needs, and make the candidates differ in look, not three of the same style.
+- In the chat, paste the lines the script prints: the numbered packs, the other answers (search again, draw it in code) and the note that the choice can be split. Leave none out; add which one you recommend. Drawing in code is the person's choice to make, so it has to be visible to them.
+- After the answer write `art_pick: user: <pack>` in the brief. When nobody can answer: `art_pick: default: <pack>`.
+- One preview image per pack is for choosing only; it stays in `.web-game-skills/candidates/`, which git ignores. Do not bulk-download previews.
+
+**Different answers per group.** If the person wants, say, packs for characters and code for the background, prefix candidates with the group (`characters=tiny-dungeon ui=ui-pack-adventure`; groups: `characters`, `background`, `ui`, `effects`, `sound`), write `art_groups: characters=open, background=code` in the brief with `art_line` set to the highest line used, and pass `--group` to `asset-add.mjs`. `asset-check.mjs` then fails when a group ships something else than what was chosen. Do not press for it: most games look better from one family.
+
 Record the choice in `.web-game-skills/brief.md` (`art_line:` and `art_style:`, written by `game-scope`) and one line of reasons per asset group in the manifest's `reason` field.
 
 ## 2. Find and download (open line)
@@ -122,7 +140,7 @@ Check before every handoff or deploy:
 node <skill-dir>/scripts/asset-check.mjs [--root .] [--manifest assets/manifest.json] [--assets-dir assets] [--line open] [--notices]
 ```
 
-It exits 1 and lists every problem: a shipped file with no entry, an entry whose file is gone, a sha256 mismatch, an entry above the declared line (a `gen` image in an `open` project), a missing, unknown, NC or ND licence, and for `gen` assets a missing prompt, model or anchor link. Licence texts (`License.txt`, `OFL.txt`) may sit next to assets without entries.
+It exits 1 and lists every problem: a shipped file with no entry, an entry whose file is gone, a sha256 mismatch, an entry above the declared line (a `gen` image in an `open` project), a group that differs from `art_groups`, a missing, unknown, NC or ND licence, and for `gen` assets a missing prompt, model or anchor link. Licence texts (`License.txt`, `OFL.txt`) may sit next to assets without entries.
 
 Attribution licences (CC-BY-*, OFL-1.1, Apache-2.0, MIT): `--notices` writes `THIRD_PARTY_NOTICES.md` (title, file, author, source, licence link, changes). Ship it, keep each pack's original licence file next to its assets, and show credits in the game (a Credits screen). CC0 needs no credit; the entry still lets anyone verify it later.
 
