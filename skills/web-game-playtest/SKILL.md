@@ -41,7 +41,31 @@ node <skill-dir>/scripts/cdp-play.mjs --help   # all steps and flags
 
 Put a whole pass (title to clear) in one steps file instead of one run per screen.
 
-Steps: `until`, `eval`, `click`, `move`, `drag`, `press`, `hold`, `keys`, `look`, `frames`, `wait`, `shot`, `record`, `storage`.
+### Measure with `--measure`
+
+Do not write "text is 14px" or "mute works" from reading the code. Add `--measure` to the title-to-end run and the driver measures the running game at DPR 2 and writes `.web-game-skills/measure.json`; it exits 1 when something fails. The completion audit of `game-scope` requires this file at demo level and above.
+
+| Measured | When | Fails when |
+|---|---|---|
+| `text` | at every `shot`, page text and canvas text | something readable is under 14 CSS px |
+| `emoji` | at every `shot` | an emoji is drawn as text |
+| `sharp` | at every `shot` | a large canvas has fewer pixels than CSS size x DPR (a pixelated sprite canvas without text is fine) |
+| `errors` | whole run | an uncaught exception happened |
+| `mute` | `check` step | no sound while unmuted, or still sound after the toggle |
+| `pause` | `check` step | the state moves while paused, or does not move again after resuming |
+| `retry` | `check` step, on the game-over screen | the page reloads, or play is not back within 2 s |
+
+```json
+{"check": "pause", "state": "[game.t, game.player.x]", "during": [{"hold": "KeyD", "ms": 400}], "resume": {"click": "#resume"}},
+{"check": "mute", "during": [{"press": "Space"}, {"frames": 30}]},
+{"check": "retry", "by": {"click": "#retry"}, "until": "game.mode === 'play'"}
+```
+
+`state` is any value that changes in play; the game must expose it (dev hook). `pause` defaults to `Escape`, `resume` to the same step, `toggle` to `KeyM`. In a turn-based game where the same input has no effect twice, give other steps in `"after"`. Take a `shot` of every screen with text, small key hints included. Two runs may write two files (`--measure .web-game-skills/measure-loss.json`); the audit adds them up.
+
+Not measured: text inside images or WebGL, whether text is hard to read for its colour, whether a sound is pleasant, whether the game is fun. Look, listen and ask a person.
+
+Steps: `until`, `eval`, `click`, `move`, `drag`, `press`, `hold`, `keys`, `look`, `frames`, `wait`, `shot`, `record`, `storage`, `check`.
 
 ## Procedure
 
@@ -49,7 +73,7 @@ Steps: `until`, `eval`, `click`, `move`, `drag`, `press`, `hold`, `keys`, `look`
 2. **Expose state in dev builds only** (`if (import.meta.env.DEV) window.__game = state`) so `until` can wait on real conditions.
 3. **Write steps that follow what a new player would do**, in order: title, tutorial, first goal, first upgrade, first failure, first unlock. Use `until` on conditions, never long fixed `wait`s: loaded machines make scene loads take seconds to tens of seconds.
 4. **Run with `--sheet`, look at every screen** and write down what a player would not understand or could not do. Check `playtest/console.log`.
-5. **Re-run at `--dpr 2`** once: a canvas sized in CSS pixels looks sharp at 1x and blurry on high-DPI screens.
+5. **Run once with `--measure`** (DPR 2) after the last code change: a canvas sized in CSS pixels looks sharp at 1x and blurry on high-DPI screens.
 6. Fix, re-run from a fresh save, repeat.
 
 ## Headless pitfalls (the script handles the first four)

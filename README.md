@@ -89,6 +89,8 @@ flowchart TD
 
 `skills/web-game-playtest/scripts/cdp-play.mjs`는 의존성이 없는 Node 스크립트입니다. 임시 프로필로 헤드리스 Chrome을 직접 띄우고 Chrome DevTools Protocol에 WebSocket으로 연결한 뒤, JSON으로 적은 단계(`click`, `hold`, `until`, `shot` 등)를 순서대로 실행합니다.
 
+`--measure`를 붙이면 실행 중인 게임에서 글자 크기, 이모지, 고해상도 화면의 선명도, 오류, 소리 끄기, 일시정지, 다시 하기를 직접 재서 `.web-game-skills/measure.json`에 적습니다. 데모 수준부터는 이 결과가 없거나, 실패했거나, 마지막 코드 변경보다 오래되면 `audit.mjs`가 실패합니다. 이미지나 WebGL 안의 글자, 소리의 느낌, 재미는 재지 못합니다.
+
 - 헤드리스에서 화면이 검게 나오지 않도록 SwiftShader 렌더링과 백그라운드 스로틀링 해제 플래그를 넣어 실행합니다.
 - 마우스는 CDP의 `Input` 이벤트로 보내므로 투명한 레이어가 버튼을 가리고 있으면 실제 사용자처럼 클릭이 막힙니다. `element.click()`으로는 잡히지 않는 문제입니다.
 - 키 입력은 페이지 안에서 `KeyboardEvent`로 보냅니다. 헤드리스에서 CDP 키 이벤트를 쓰면 프레임이 멈추는 경우가 있기 때문입니다.

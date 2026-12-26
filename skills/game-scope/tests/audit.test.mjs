@@ -1,12 +1,12 @@
 // Run: node --test skills/game-scope/tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseChecklist, splitEvidence, imageRefs } from '../scripts/audit.mjs';
+import { MEASURED, measureSkips, parseChecklist, splitEvidence, imageRefs } from '../scripts/audit.mjs';
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'audit.mjs');
 const roots = [];
@@ -36,7 +36,13 @@ const GOOD_ROWS = [
   '| asset-harmonize | open line, manifest | assets/manifest.json | done |',
   '| web-game-playtest | real input | playtest/ | done |',
 ];
+const MEASURE = (change = {}, checks = {}) => JSON.stringify({
+  at: new Date(Date.now() + 3600e3).toISOString(), dpr: 2, complete: true,
+  checks: MEASURED.filter((n) => checks[n] !== null).map((name) => ({ name, ok: true, detail: 'fine', ...checks[name] })), ...change,
+});
 const GOOD_FILES = {
+  'src/main.js': '// game',
+  '.web-game-skills/measure.json': MEASURE(),
   '.web-game-skills/brief.md': BRIEF('demo', DEMO_SKILLS),
   '.web-game-skills/checklist.md': CHECKLIST(GOOD_ROWS),
   '.web-game-skills/ui-audit.md': '# UI audit\n1. pass - 16px (playtest/ui-04-play.png)\n',
@@ -64,6 +70,38 @@ test('demo level needs to say who picked the art; a default pick passes with a n
   const r = run(project(withPick('art_pick: default: tiny-dungeon (nobody to ask)\n')));
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /note {2}nobody picked the art/);
+});
+
+test('demo level needs passing measurements newer than the code', () => {
+  const withMeasure = (files, brief = '') => ({ ...GOOD_FILES, '.web-game-skills/brief.md': GOOD_FILES['.web-game-skills/brief.md'] + brief, ...files });
+  const M = '.web-game-skills/measure.json';
+  const fails = (files, pattern, brief) => {
+    const r = run(project(withMeasure(files, brief)));
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, pattern);
+  };
+  const without = { ...GOOD_FILES };
+  delete without[M];
+  assert.match(run(project(without)).out, /not measured: run cdp-play\.mjs/);
+  fails({ [M]: MEASURE({}, { pause: { ok: false, detail: 'the game went on while paused' } }) }, /measured pause: the game went on while paused \(measure\.json\)/);
+  fails({ [M]: MEASURE({}, { retry: null }) }, /measured retry: no result/);
+  fails({ [M]: MEASURE({ complete: false, failure: 'until timed out' }) }, /stopped early: until timed out/);
+  fails({ [M]: MEASURE({ at: '2020-01-01T00:00:00Z' }) }, /older than src\/main\.js/);
+  fails({ [M]: '{' }, /not valid JSON/);
+  fails({}, /"sound" is not one of/, 'measure_skip: sound (none)\n');
+
+  let r = run(project(withMeasure({ [M]: MEASURE({}, { retry: null }), '.web-game-skills/measure-loss.json': MEASURE() })));
+  assert.equal(r.code, 0, `two runs add up: ${r.out}`);
+  r = run(project(withMeasure({ [M]: MEASURE({}, { mute: null }) }, 'measure_skip: mute (the person asked for no sound)\n')));
+  assert.equal(r.code, 0, r.out);
+  assert.match(r.out, /note {2}not measured: mute \(the person asked for no sound\)/);
+  assert.deepEqual([...measureSkips('mute (no sound, by request), text (WebGL)').keys()], ['mute', 'text']);
+
+  const root = project(GOOD_FILES); // code in tools/ or playtest/ does not make a measurement old
+  mkdirSync(join(root, 'tools'));
+  writeFileSync(join(root, 'tools/bot.js'), '');
+  utimesSync(join(root, 'tools/bot.js'), new Date(Date.now() + 60000), new Date(Date.now() + 60000));
+  assert.equal(run(root).code, 0);
 });
 
 test('missing checklist fails', () => {

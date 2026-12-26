@@ -27,9 +27,9 @@ Adapt labels, keys and debug hooks to the game; keep the order. Run with `--raf`
 
 | # | Level | Check | How to see it |
 |---|---|---|---|
-| 1 | all | Body and HUD text >= 14px at 1x | Measure in the DPR 1 shot; grep CSS/`ctx.font` sizes |
-| 2 | all | Text and sprites sharp at DPR 2 (canvas backing = CSS size x DPR) | Zoom the DPR 2 shot; `canvas.width` vs `clientWidth * devicePixelRatio` |
-| 3 | D | No emoji, no dingbat icons, no default CSS boxes or browser buttons | Title, HUD and pause shots |
+| 1 | all | Body and HUD text >= 14px at 1x | `cdp-play.mjs --measure`: `text` |
+| 2 | all | Text and sprites sharp at DPR 2 (canvas backing = CSS size x DPR) | `--measure`: `sharp`; zoom one DPR 2 shot |
+| 3 | D | No emoji, no dingbat icons, no default CSS boxes or browser buttons | `--measure`: `emoji`; title, HUD and pause shots for the rest |
 | 4 | D | Panels, buttons and icons come from the art line, recoloured to the palette | Compare with the `asset-harmonize` sheet |
 | 5 | D | Buttons differ by role: primary larger and coloured, destructive distinct and confirmed | Title, pause, end shots |
 | 6 | D | Title screen: name, game picture, Start, visible mute, how to play | `ui-01` |
@@ -40,8 +40,8 @@ Adapt labels, keys and debug hooks to the game; keep the order. Run with `--raf`
 | 11 | D | Colours, line styles and symbols with meaning are explained on first appearance | `ui-04` and the card that introduced them |
 | 12 | D | HUD numbers sit next to what they describe; grouped by meaning; play area clear | `ui-04` |
 | 13 | D | One short next goal visible with progress and reward | `ui-04` |
-| 14 | all | A way to restart without reloading | Retry button or key |
-| 15 | D | Pause on `Escape`/`P` and on focus loss: Resume, Restart, mute, Quit to title | `ui-05` |
+| 14 | all | A way to restart without reloading | `--measure`: `retry` |
+| 15 | D | Pause on `Escape`/`P` and on focus loss: Resume, Restart, mute, Quit to title | `ui-05`; `--measure`: `pause`, `mute` |
 | 16 | D | Game over says why, shows the result and has Retry (< 1 s) and Title | `ui-06`, `ui-07` |
 | 17 | D | Clear screen shows the result and what is next, with Retry/Next and Title | `ui-08` |
 | 18 | D | Failure and "cannot do this" explained at the spot (icon + reason), common mistakes blocked beforehand | Force one invalid action, shoot it |

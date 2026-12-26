@@ -89,6 +89,8 @@ flowchart TD
 
 `skills/web-game-playtest/scripts/cdp-play.mjs` は依存パッケージのない Node スクリプトです。使い捨てのプロファイルで専用のヘッドレス Chrome を起動し、WebSocket で Chrome DevTools Protocol に接続して、JSON で書いたステップ（`click`、`hold`、`until`、`shot` など）を順に実行します。
 
+`--measure` を付けると、動いているゲームで文字サイズ、絵文字、高解像度画面での鮮明さ、エラー、ミュート、一時停止、リトライを実際に測り、`.web-game-skills/measure.json` に書き出します。デモレベル以上では、この結果がない、失敗している、または最後のコード変更より古いと `audit.mjs` が失敗します。画像や WebGL の中の文字、音の印象、面白さは測れません。
+
 - Chrome は SwiftShader で描画し、バックグラウンドでのスロットリングを切った状態で起動するので、キャンバスが真っ黒になりません。
 - マウス入力は CDP の `Input` イベントで送ります。スタートボタンを見えないレイヤーが覆っていれば、プレイヤーのときと同じようにクリックが遮られます。`element.click()` ではこの問題は見つかりません。
 - キー入力はページ内で `KeyboardEvent` として発行します。CDP のキーイベントだと、ヘッドレスモードでフレームが止まることがあるためです。

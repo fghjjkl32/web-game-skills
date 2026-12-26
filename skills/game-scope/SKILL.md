@@ -147,17 +147,20 @@ This step is mandatory. A skill named in the brief has not been applied until it
 1. For every row in `checklist.md`, **open that skill's `SKILL.md` now and read it**, even if you think you know it; it may never have been read in this session. Compare what it requires at the brief's level with what the game has.
 2. Produce the evidence each row names: `game-ui-ux` writes `ui-audit.md`, `game-feel` writes `feel.md`, `game-anti-slop` writes `look-check.md`, `asset-harmonize` runs `asset-check.mjs`, `web-game-playtest` leaves screenshots. Evidence files must point at real screenshots or frames.
 3. Fix whatever is missing, re-capture, and set the row to `done` (or `n/a: <reason>` for a skill that truly does not apply; the four core skills cannot be n/a at demo level and above).
-4. Run the audit script and repeat until it passes:
+4. After the last code change, play the title-to-end steps once more with `cdp-play.mjs --measure` and the `mute`, `pause` and `retry` checks (`web-game-playtest`, "Measure"). It writes `.web-game-skills/measure.json`.
+5. Run the audit script and repeat until it passes:
 
 ```bash
 node <skill-dir>/scripts/audit.mjs --root .
 ```
 
-It exits 1 and lists every problem: a skill in the brief without a row, a core skill missing at demo level or above, a row that is not `done`, evidence paths that do not exist, an `art_pick:` that does not say who chose the art (demo and above), and image paths inside evidence files that do not exist.
+It exits 1 and lists every problem: a skill in the brief without a row, a core skill missing at demo level or above, a row that is not `done`, evidence paths that do not exist, an `art_pick:` that does not say who chose the art (demo and above), and image paths inside evidence files that do not exist. At demo level and above it also fails when the measurements are missing, failed, or older than the game's code.
 
-5. In the final report, paste the audit's last line and list the rows. If you stop before it passes (budget reached), say which rows are still open; do not call the game done.
+If something truly cannot be measured or does not apply, name it with a reason in the brief: `measure_skip: mute (the person asked for no sound)`. The audit prints it as a note; repeat it in the report. Never use it for a check that fails.
 
-The script checks that evidence exists, not that it is good. Look at the screenshots yourself.
+6. In the final report, paste the audit's last line and list the rows. If you stop before it passes (budget reached), say which rows are still open; do not call the game done.
+
+The script checks what can be measured and that the other evidence exists, not that the game is good. Look at the screenshots yourself.
 
 ## Verify the script
 

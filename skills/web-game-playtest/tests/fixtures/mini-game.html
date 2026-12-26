@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>mini game</title>
+<!-- Smallest game the measurements can run on. ?bad=text,emoji,sharp,errors,mute,pause,retry breaks one thing each; &audio=element uses <audio>. -->
+<style>body{margin:0;background:#234;color:#fff;font:16px sans-serif}button{font:inherit}canvas{display:block;width:800px;height:500px}</style>
+<canvas id="c"></canvas><p id="hint">Move with A and D</p><button id="retry" hidden>Retry</button>
+<script>
+const q = new URLSearchParams(location.search), bad = new Set((q.get('bad') ?? '').split(','));
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'), retry = document.getElementById('retry');
+const scale = bad.has('sharp') ? 1 : devicePixelRatio;
+cv.width = 800 * scale; cv.height = 500 * scale;
+const g = window.game = { mode: 'play', x: 0, t: 0, muted: false, lose() { g.mode = 'over'; retry.hidden = false; } };
+if (bad.has('emoji')) document.getElementById('hint').textContent = '\u{1F3AE} Move';
+let ac, tone;
+function sound() {
+  if (g.muted && !bad.has('mute')) return;
+  if (q.get('audio') === 'element') { (tone ??= new Audio(wav())).currentTime = 0; tone.play(); return; }
+  ac ??= new AudioContext();
+  const o = ac.createOscillator(), v = ac.createGain();
+  v.gain.value = 0.2; o.connect(v).connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.15);
+}
+function wav() {
+  const n = 2000, b = new DataView(new ArrayBuffer(44 + n)), s = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  s(0, 'RIFF'); b.setUint32(4, 36 + n, true); s(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); s(36, 'data'); b.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) b.setUint8(44 + i, i % 16 < 8 ? 200 : 56);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') g.mode = g.mode === 'pause' ? 'play' : 'pause';
+  if (e.code === 'KeyM') g.muted = !g.muted;
+  if (e.code === 'Space') sound();
+  if (e.code === 'KeyP' && bad.has('errors')) throw new Error('broken key');
+});
+retry.onclick = () => { if (bad.has('retry')) return location.reload(); g.mode = 'play'; g.t = 0; retry.hidden = true; };
+(function loop() {
+  if (g.mode === 'play' || (g.mode === 'pause' && bad.has('pause'))) g.t++;
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.fillStyle = '#486'; ctx.fillRect(0, 0, 800, 500);
+  // Half-size transform: 32px in the font string is 16px on screen (8px when broken).
+  ctx.scale(0.5, 0.5); ctx.fillStyle = '#fff'; ctx.font = `bold ${bad.has('text') ? 16 : 32}px sans-serif`;
+  ctx.fillText('Score 10', 40, 80);
+  requestAnimationFrame(loop);
+})();
+</script>

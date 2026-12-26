@@ -89,6 +89,8 @@ flowchart TD
 
 `skills/web-game-playtest/scripts/cdp-play.mjs` 是一个没有依赖的 Node 脚本。它用一次性的配置文件启动自己的无头 Chrome，通过 WebSocket 连接 Chrome DevTools Protocol，然后按顺序执行一组 JSON 步骤（`click`、`hold`、`until`、`shot` 等）。
 
+加上 `--measure` 后，它会在运行中的游戏里实际测量文字大小、emoji、高分屏清晰度、错误、静音、暂停和重试，并写入 `.web-game-skills/measure.json`。从演示版档次起，如果没有这份结果、结果未通过，或者它早于最后一次代码修改，`audit.mjs` 就会失败。图片或 WebGL 里的文字、声音的感觉以及游戏是否好玩，它无法测量。
+
 - Chrome 启动时使用 SwiftShader 渲染，并关闭后台节流，画布不会变黑。
 - 鼠标输入通过 CDP 的 `Input` 事件发送。如果有看不见的图层盖住了开始按钮，点击会像真实玩家一样被挡住；用 `element.click()` 永远发现不了这个问题。
 - 按键在页面内以 `KeyboardEvent` 派发，因为 CDP 按键事件在无头模式下可能让帧卡住。

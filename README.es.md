@@ -89,6 +89,8 @@ Con el presupuesto en `light`, el agente trabaja con una sola página (`skills/g
 
 `skills/web-game-playtest/scripts/cdp-play.mjs` es un script de Node sin dependencias. Lanza su propio Chrome headless con un perfil desechable, se conecta al Chrome DevTools Protocol por WebSocket y ejecuta en orden una lista de pasos en JSON (`click`, `hold`, `until`, `shot`, etc.).
 
+Con `--measure` mide el juego en marcha: tamaño del texto, emojis, nitidez en pantallas de alta densidad, errores, silencio, pausa y reintento, y guarda el resultado en `.web-game-skills/measure.json`. A partir del nivel demo, `audit.mjs` falla si ese resultado no existe, no se superó o es anterior al último cambio de código. No puede medir el texto dentro de imágenes o WebGL, la sensación de un sonido ni si el juego es divertido.
+
 - Chrome arranca con renderizado SwiftShader y sin limitación en segundo plano, así que el canvas no sale en negro.
 - La entrada del ratón se envía mediante eventos `Input` de CDP. Si una capa invisible tapa el botón de inicio, el clic queda bloqueado igual que le pasaría a un jugador, algo que `element.click()` nunca deja ver.
 - Las teclas se despachan dentro de la página como `KeyboardEvent`, porque los eventos de teclado de CDP pueden detener los fotogramas en modo headless.

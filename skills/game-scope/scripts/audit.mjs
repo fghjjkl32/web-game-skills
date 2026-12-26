@@ -9,15 +9,19 @@
 //   - level is demo or above and game-ui-ux, game-feel, game-anti-slop or asset-harmonize
 //     is missing from the brief or the checklist, or marked n/a
 //   - level is demo or above and brief.md has no `art_pick:` saying `user: ...` or `default: ...`
+//   - level is demo or above and .web-game-skills/measure*.json (written by web-game-playtest's
+//     cdp-play.mjs --measure) is missing, older than the game's code, incomplete, or has a failed or
+//     missing measurement. `measure_skip: mute (reason), pause (reason)` in brief.md leaves one out.
 //   - a row's status is not `done` or `n/a: <reason>`
 //   - a `done` row has no evidence, or an evidence path does not exist
 //   - an evidence file is markdown and an image path written in it does not exist
 // Exit 2 on bad arguments.
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const REQUIRED_FROM_DEMO = ['game-ui-ux', 'game-feel', 'game-anti-slop', 'asset-harmonize'];
+export const MEASURED = ['text', 'emoji', 'sharp', 'errors', 'mute', 'pause', 'retry'];
 const LEVELS = ['prototype', 'demo', 'polished', 'commercial'];
 
 export function parseBrief(text) {
@@ -83,6 +87,50 @@ export function imageRefs(text) {
   return [...out];
 }
 
+// The game's own code: newest file wins. Tests, tools, captures and downloads do not change what is measured.
+const SKIP_DIRS = /^(\..*|node_modules|playtest.*|dist|build|coverage|assets-src|tools?|tests?|docs|evals)$/i;
+export function newestCode(dir) {
+  let newest = { time: 0, file: null };
+  for (const d of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, d.name);
+    let found = null;
+    if (d.isDirectory()) { if (!SKIP_DIRS.test(d.name)) found = newestCode(p); }
+    else if (/\.(html?|css|[cm]?jsx?|tsx?|vue|svelte)$/i.test(d.name) && !/^(server|.*\.(test|config))\.\w+$/i.test(d.name)) found = { time: statSync(p).mtimeMs, file: p };
+    if (found && found.time > newest.time) newest = found;
+  }
+  return newest;
+}
+
+export function measureSkips(value) {
+  const text = Array.isArray(value) ? value.join(', ') : String(value ?? '');
+  return new Map([...text.matchAll(/([a-z]+)\s*\(([^)]+)\)/gi)].map((m) => [m[1].toLowerCase(), m[2].trim()]));
+}
+
+function measureProblems(root, skips) {
+  const dir = join(root, '.web-game-skills');
+  const files = existsSync(dir) ? readdirSync(dir).filter((f) => /^measure[\w-]*\.json$/.test(f)) : [];
+  const missing = MEASURED.filter((n) => !skips.has(n));
+  if (!missing.length) return [];
+  if (!files.length) return ['not measured: run cdp-play.mjs (web-game-playtest) with --measure and the mute, pause and retry checks'];
+  const problems = [];
+  const code = newestCode(root);
+  const passed = new Set();
+  for (const f of files) {
+    let m;
+    try { m = JSON.parse(readFileSync(join(dir, f), 'utf8')); } catch { problems.push(`${f} is not valid JSON; measure again`); continue; }
+    if (!(Date.parse(m.at) >= code.time)) problems.push(`${f} is older than ${relative(root, code.file ?? '') || 'the code'}; measure again after the last change`);
+    if (m.complete !== true) problems.push(`${f} stopped early: ${m.failure ?? 'unknown'}`);
+    for (const c of Array.isArray(m.checks) ? m.checks : []) {
+      if (skips.has(c.name)) continue;
+      if (c.ok === true) passed.add(c.name);
+      else problems.push(`measured ${c.name}: ${c.detail} (${f})`);
+    }
+  }
+  const failed = (n) => problems.some((p) => p.startsWith(`measured ${n}:`));
+  for (const n of missing) if (!passed.has(n) && !failed(n)) problems.push(`measured ${n}: no result; add it to the measuring run`);
+  return problems;
+}
+
 export function audit({ root, checklistPath, briefPath }) {
   const problems = [];
   const briefText = existsSync(briefPath) ? readFileSync(briefPath, 'utf8') : null;
@@ -111,6 +159,10 @@ export function audit({ root, checklistPath, briefPath }) {
     const pick = String(brief.fields.art_pick ?? '');
     if (!/^(user|default)\s*:\s*\S/i.test(pick)) problems.push(`brief art_pick must be "user: <what the person chose>" or "default: <what was taken without asking>"; it is "${pick || '(missing)'}"`);
     else if (/^default/i.test(pick)) notes.push('nobody picked the art; say so in the report and offer the candidates page');
+    const skips = measureSkips(brief.fields.measure_skip);
+    for (const n of skips.keys()) if (!MEASURED.includes(n)) problems.push(`brief measure_skip: "${n}" is not one of ${MEASURED.join(', ')}`);
+    problems.push(...measureProblems(root, skips));
+    for (const [n, why] of skips) notes.push(`not measured: ${n} (${why}); say so in the report`);
   }
 
   for (const r of rows) {
@@ -144,7 +196,7 @@ function main(argv) {
     else if (a === '--checklist') opt.checklist = argv[++i];
     else if (a === '--brief') opt.brief = argv[++i];
     else if (a === '--json') opt.json = true;
-    else if (a === '-h' || a === '--help') { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 16).join('\n')); return 0; }
+    else if (a === '-h' || a === '--help') { console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 19).join('\n')); return 0; }
     else { console.error(`unknown argument: ${a}`); return 2; }
     if (argv[i] === undefined) { console.error(`${a} needs a value`); return 2; }
   }

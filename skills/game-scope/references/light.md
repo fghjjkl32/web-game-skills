@@ -39,8 +39,16 @@ Save calls by writing whole files, running independent commands together, and co
 4. **Build** everything in the list below. Keep the rules in a pure module so that a Node script can play them. Add a dev query such as `?dev` that jumps near a loss and near a clear.
 5. **Check the rules in Node.** One mindless bot and one thoughtful bot, 30 runs each: thoughtful clearly wins, and the game can be both lost and cleared.
 6. **Play one pass** from a fresh save with real input, in one steps file: title, tutorial, play, a core hit (`record`), pause, loss, retry, clear.
-   `node <web-game-playtest-dir>/scripts/cdp-play.mjs --url <url> --steps steps.json --out playtest --raf --dpr 2 --sheet`
-   Look at the sheets, list every problem, fix them together, and run the same file again.
+   `node <web-game-playtest-dir>/scripts/cdp-play.mjs --url <url> --steps steps.json --out playtest --raf --sheet --measure`
+   `--measure` measures text size, emoji, sharpness and errors at each `shot`. Put these three in the same file (pause and mute during play, retry on the game-over screen), with your own state and buttons:
+
+   ```json
+   {"check": "pause", "state": "[game.t, game.player.x]", "during": [{"hold": "KeyD", "ms": 400}], "resume": {"click": "#resume"}},
+   {"check": "mute", "during": [{"press": "Space"}, {"frames": 30}]},
+   {"check": "retry", "by": {"click": "#retry"}, "until": "game.mode === 'play'"}
+   ```
+
+   Look at the sheets, list every problem, fix them and every `measure FAIL` line together, and run the same file again. The audit wants a measurement newer than the last code change.
 7. **Write `handover.md`**, set the rows to `done`, stop your servers, and run `node <game-scope-dir>/scripts/audit.mjs --root .`.
 
 ## Must exist (demo)

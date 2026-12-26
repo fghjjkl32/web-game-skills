@@ -15,6 +15,9 @@
 //                        {"frames": n}. Use when the game loop stalls or runs slowly headless.
 //   --sheet [n]          also tile the shots into sheet-1.png, sheet-2.png.. (n per sheet, default 4) and
 //                        each "record" clip into <clip>-sheet.png, so one image shows many screens
+//   --measure [file]     also measure the game and write the result (default .web-game-skills/measure.json):
+//                        text size, emoji, canvas sharpness and exceptions at every "shot", plus "check" steps.
+//                        Uses --dpr 2 unless --dpr is given. Exit 1 when a measurement fails.
 //   --pointer-lock       fake the Pointer Lock API so first-person games accept {"look": [dx, dy]}
 //   --chrome <path>      Chrome binary (default: $CHROME_PATH or common install paths)
 //   --keep-profile       do not delete the temporary profile directory
@@ -23,8 +26,9 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { PAGE_INIT, runCheck, screenChecks } from './measure.mjs';
 
 const HELP = `Steps (JSON array, run in order):
   {"until": "<js expr>", "timeout": 20000}   wait until expr is truthy (polls; in --raf mode advances 30 frames per poll)
@@ -42,6 +46,10 @@ const HELP = `Steps (JSON array, run in order):
   {"shot": "01-title.png"}                   screenshot into --out
   {"record": "clip", "count": 60, "every": 2} screenshots clip-000.png.. advancing "every" frames (--raf) or every*16.7 ms between them
   {"storage": "backup"} | {"storage": "remove", "prefix": "mygame:"}  back up localStorage / remove only keys with a prefix
+  {"check": "mute", "during": [steps that make a sound], "toggle": {"press": "KeyM"}}         (needs --measure)
+  {"check": "pause", "state": "<js expr that changes in play>", "during": [steps], "pause": {"press": "Escape"}, "resume": {"click": "#resume"}}
+                                             "after": [steps] when "during" cannot change the state a second time (a turn-based move)
+  {"check": "retry", "by": {"click": "#retry"}, "until": "<js expr, true only in play>"}      from the game-over screen
 Each step may carry "label": "..." which is printed in the log.`;
 
 const args = parseArgs(process.argv.slice(2));
@@ -56,7 +64,8 @@ if (typeof WebSocket === 'undefined') fail('Node 22+ is required (global WebSock
 const OUT = resolve(args.out || 'playtest-out');
 const PORT = Number(args.port || 9300 + Math.floor(Math.random() * 500));
 const [W, H] = String(args.size || '1280x720').split('x').map(Number);
-const DPR = Number(args.dpr || 1);
+const DPR = Number(args.dpr || (args.measure ? 2 : 1));
+const MEASURE = args.measure ? resolve(args.measure === true ? '.web-game-skills/measure.json' : args.measure) : null;
 const PER_SHEET = args.sheet ? (args.sheet === true ? 4 : Number(args.sheet)) : 0;
 if (args.sheet && !(Number.isInteger(PER_SHEET) && PER_SHEET > 0)) { console.error('--sheet needs a positive whole number'); process.exit(2); }
 const steps = JSON.parse(existsSync(args.steps) ? readFileSync(args.steps, 'utf8') : args.steps);
@@ -202,9 +211,26 @@ async function main() {
   await send('Log.enable');
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: DPR, mobile: false });
-  const init = [KEY_INIT, args.raf ? RAF_INIT : '', args['pointer-lock'] ? POINTER_LOCK_INIT : ''].join('\n');
+  const init = [args.measure ? PAGE_INIT : '', KEY_INIT, args.raf ? RAF_INIT : '', args['pointer-lock'] ? POINTER_LOCK_INIT : ''].join('\n');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: init });
   await open(args.url, 'Page.domContentEventFired');
+
+  const screens = [];
+  const checks = [];
+  const startedAt = new Date().toISOString();
+  const measureScreen = async name => {
+    await evaluate('__wgs.nextFrame()');
+    if (args.raf) await advance(4); else await sleep(120);
+    screens.push({ shot: name, ...await evaluate('__wgs.look()') });
+  };
+  const writeMeasure = failure => {
+    const all = [...screenChecks(screens, { dpr: DPR, exceptions: logs.filter(l => l.startsWith('[exception]')) }), ...checks];
+    mkdirSync(dirname(MEASURE), { recursive: true });
+    writeFileSync(MEASURE, JSON.stringify({ at: startedAt, url: args.url, dpr: DPR, size: `${W}x${H}`, complete: !failure, failure, checks: all, screens }, null, 2) + '\n');
+    for (const c of all) console.log(`measure ${c.ok ? 'ok  ' : 'FAIL'} ${c.name}: ${c.detail}`);
+    console.log(`measure written to ${MEASURE}`);
+    return all.every(c => c.ok);
+  };
 
   const shots = [];
   const clips = [];
@@ -233,17 +259,26 @@ figure{margin:0;height:${h}px}figcaption{font:14px/22px sans-serif;color:#fff;pa
     }
   };
 
-  try { await runSteps(); } catch (e) {
+  try { await runSteps(steps); } catch (e) {
+    if (MEASURE) writeMeasure(e.message);
     if (PER_SHEET) await makeSheets().catch(() => {}); // the screens before a failure are the useful ones
     throw e;
   }
+  const measuredOk = MEASURE ? writeMeasure() : true;
   if (PER_SHEET) await makeSheets();
+  return measuredOk ? 0 : 1;
 
-  async function runSteps() {
-  for (const [i, s] of steps.entries()) {
-    const tag = `#${String(i + 1).padStart(2, '0')}${s.label ? ' ' + s.label : ''}`;
+  async function runSteps(list, prefix = '') {
+  for (const [i, s] of list.entries()) {
+    const tag = `${prefix}#${String(i + 1).padStart(2, '0')}${s.label ? ' ' + s.label : ''}`;
     const t0 = Date.now();
-    if ('until' in s) {
+    if ('check' in s) {
+      if (!MEASURE) throw new Error(`${tag} "check" needs --measure`);
+      const r = await runCheck(s, { evaluate, advance, sleep, raf: !!args.raf, run: l => runSteps(l, `${tag} ${s.check} `) });
+      checks.push(r);
+      console.log(`${tag} check ${r.name}: ${r.ok ? 'ok' : 'FAIL'}, ${r.detail}`);
+      continue;
+    } else if ('until' in s) {
       const limit = s.timeout ?? 20000;
       let ok = false;
       while (Date.now() - t0 < limit) {
@@ -293,6 +328,7 @@ figure{margin:0;height:${h}px}figcaption{font:14px/22px sans-serif;color:#fff;pa
       const file = join(OUT, s.shot);
       await capture(file);
       shots.push(file);
+      if (MEASURE) await measureScreen(s.shot);
       console.log(`${tag} shot ${file}`);
       continue;
     } else if ('record' in s) {
@@ -327,7 +363,7 @@ figure{margin:0;height:${h}px}figcaption{font:14px/22px sans-serif;color:#fff;pa
 }
 
 main()
-  .then(() => finish(0))
+  .then(code => finish(code))
   .catch(e => { console.error(`FAILED: ${e.message}`); finish(1); });
 
 function finish(code) {
